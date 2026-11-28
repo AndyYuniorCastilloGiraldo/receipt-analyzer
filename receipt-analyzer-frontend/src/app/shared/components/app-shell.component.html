@@ -1,0 +1,57 @@
+<div class="workspace">
+  <aside class="sidebar">
+    <a class="brand" routerLink="/dashboard" aria-label="Receipt Analyzer, inicio">
+      <span class="brand-mark">R</span>
+      <span>Receipt<span class="brand-light">ly</span></span>
+    </a>
+
+    <div class="nav-caption">MENÚ PRINCIPAL</div>
+    <nav class="side-nav" aria-label="Navegación principal">
+      <a aria-label="Resumen" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <span class="nav-icon">⌂</span><span>Resumen</span>
+      </a>
+      <a aria-label="Recibos" routerLink="/receipts" routerLinkActive="active">
+        <span class="nav-icon">▤</span><span>Recibos</span>
+      </a>
+      <a aria-label="Productos" routerLink="/products" routerLinkActive="active">
+        <span class="nav-icon">◈</span><span>Productos</span>
+      </a>
+      <a aria-label="Estadísticas" routerLink="/statistics" routerLinkActive="active">
+        <span class="nav-icon">▥</span><span>Estadísticas</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="nav-caption">CUENTA</div>
+      <a routerLink="/profile" routerLinkActive="active">
+        <span class="nav-icon">◉</span><span>Mi perfil</span>
+      </a>
+      <button type="button" class="logout-button" (click)="logout()">
+        <span class="nav-icon">↪</span><span>Cerrar sesión</span>
+      </button>
+      <div class="user-summary">
+        <div class="avatar">{{ profile?.fullName?.charAt(0)?.toUpperCase() ?? 'U' }}</div>
+        <div class="user-copy">
+          <strong>{{ profile?.fullName ?? 'Tu cuenta' }}</strong>
+          <span>{{ profile?.email ?? 'Sesión activa' }}</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-column">
+    <header class="topbar">
+      <div>
+        <span class="topbar-kicker">AI RECEIPT ANALYZER</span>
+        <p>Tu espacio para entender mejor tus gastos.</p>
+      </div>
+      <a class="topbar-account" routerLink="/profile" aria-label="Abrir perfil">
+        <span class="avatar avatar-small">{{ profile?.fullName?.charAt(0)?.toUpperCase() ?? 'U' }}</span>
+      </a>
+    </header>
+    <main class="page-content">
+      <router-outlet />
+    </main>
+    <footer class="app-footer">Tus recibos, organizados con inteligencia.</footer>
+  </div>
+</div>

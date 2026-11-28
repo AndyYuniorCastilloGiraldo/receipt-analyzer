@@ -1,0 +1,62 @@
+
+spring:
+  application:
+    name: receipt-analyzer-api
+
+  profiles:
+    default: local
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/receipt_analyzer?serverTimezone=America/Lima
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: America/Lima
+
+  ai:
+    model:
+      chat: ${SPRING_AI_MODEL_CHAT:google-genai}
+    retry:
+      max-attempts: 2
+      backoff:
+        initial-interval: 250ms
+        max-interval: 250ms
+        multiplier: 1
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:}
+        chat:
+          options:
+            model: ${GEMINI_MODEL:gemini-3.5-flash-lite}
+            temperature: 0.2
+            max-output-tokens: 16384
+            thinking-level: MINIMAL
+
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+app:
+  ai:
+    enabled: ${AI_ENABLED:true}
+  security:
+    jwt:
+      enabled: true
+      expiration: PT1H
+  cors:
+    allowed-origins: http://localhost:4200

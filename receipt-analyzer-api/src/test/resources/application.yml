@@ -1,0 +1,20 @@
+spring:
+  ai:
+    model:
+      chat: none
+  datasource:
+    url: jdbc:h2:mem:receipt_analyzer_test;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+app:
+  security:
+    jwt:
+      enabled: true
+      expiration: PT1H
+
+JWT_SECRET: test-only-jwt-secret-with-at-least-32-bytes

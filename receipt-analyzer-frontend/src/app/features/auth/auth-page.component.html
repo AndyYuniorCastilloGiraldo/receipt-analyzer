@@ -1,0 +1,188 @@
+<section class="auth-layout">
+  <div class="brand-panel">
+    <a class="brand" routerLink="/auth" aria-label="AI Receipt Analyzer">
+      <span class="brand-mark" aria-hidden="true">R</span>
+      <span>Receipt Analyzer</span>
+    </a>
+
+    <div class="brand-copy">
+      <p class="eyebrow">Tus gastos, con claridad</p>
+      <h1>Una mejor vista de cada compra.</h1>
+      <p class="brand-description">
+        Organiza tus recibos y entiende tus gastos desde un solo lugar.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="form-panel">
+    <div class="auth-card">
+      <div class="mobile-brand">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        Receipt Analyzer
+      </div>
+
+      <div class="card-heading">
+        <p class="eyebrow">{{ mode === 'login' ? 'Qué bueno verte' : 'Empieza aquí' }}</p>
+        <h2>{{ mode === 'login' ? 'Inicia sesión' : 'Crea tu cuenta' }}</h2>
+        <p>
+          {{
+            mode === 'login'
+              ? 'Ingresa tus datos para continuar a tu espacio.'
+              : 'Regístrate para empezar a organizar tus recibos.'
+          }}
+        </p>
+      </div>
+
+      <div class="mode-switch" role="tablist" aria-label="Tipo de acceso">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="mode === 'login'"
+          [class.selected]="mode === 'login'"
+          (click)="selectMode('login')"
+        >
+          Iniciar sesión
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="mode === 'register'"
+          [class.selected]="mode === 'register'"
+          (click)="selectMode('register')"
+        >
+          Crear cuenta
+        </button>
+      </div>
+
+      @if (errorMessage) {
+        <div class="notice notice-error" role="alert">{{ errorMessage }}</div>
+      }
+      @if (successMessage) {
+        <div class="notice notice-success" role="status">{{ successMessage }}</div>
+      }
+
+      @if (mode === 'login') {
+        <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate>
+          <label for="login-email">Correo electrónico</label>
+          <input
+            id="login-email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            placeholder="tu@correo.com"
+            [attr.aria-invalid]="fieldError(loginForm, 'email') ? 'true' : null"
+            aria-describedby="login-email-error"
+          />
+          @if (fieldError(loginForm, 'email'); as message) {
+            <span class="field-error" id="login-email-error">{{ message }}</span>
+          }
+
+          <label for="login-password">Contraseña</label>
+          <div class="password-field">
+            <input
+              id="login-password"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="current-password"
+              placeholder="Escribe tu contraseña"
+              [attr.aria-invalid]="fieldError(loginForm, 'password') ? 'true' : null"
+              aria-describedby="login-password-error"
+            />
+            <button type="button" class="password-toggle" (click)="showPassword = !showPassword">
+              {{ showPassword ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+          @if (fieldError(loginForm, 'password'); as message) {
+            <span class="field-error" id="login-password-error">{{ message }}</span>
+          }
+
+          <button class="submit-button" type="submit" [disabled]="loading">
+            @if (loading) {
+              <span class="spinner" aria-hidden="true"></span>
+              Verificando…
+            } @else {
+              Iniciar sesión <span aria-hidden="true">→</span>
+            }
+          </button>
+        </form>
+      } @else {
+        <form [formGroup]="registerForm" (ngSubmit)="submitRegistration()" novalidate>
+          <label for="register-name">Nombre completo</label>
+          <input
+            id="register-name"
+            type="text"
+            formControlName="fullName"
+            autocomplete="name"
+            maxlength="120"
+            placeholder="Tu nombre"
+            [attr.aria-invalid]="fieldError(registerForm, 'fullName') ? 'true' : null"
+            aria-describedby="register-name-error"
+          />
+          @if (fieldError(registerForm, 'fullName'); as message) {
+            <span class="field-error" id="register-name-error">{{ message }}</span>
+          }
+
+          <label for="register-email">Correo electrónico</label>
+          <input
+            id="register-email"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            maxlength="254"
+            placeholder="tu@correo.com"
+            [attr.aria-invalid]="fieldError(registerForm, 'email') ? 'true' : null"
+            aria-describedby="register-email-error"
+          />
+          @if (fieldError(registerForm, 'email'); as message) {
+            <span class="field-error" id="register-email-error">{{ message }}</span>
+          }
+
+          <label for="register-password">Contraseña</label>
+          <div class="password-field">
+            <input
+              id="register-password"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="new-password"
+              maxlength="72"
+              placeholder="Mínimo 8 caracteres"
+              [attr.aria-invalid]="fieldError(registerForm, 'password') ? 'true' : null"
+              aria-describedby="register-password-help register-password-error"
+            />
+            <button type="button" class="password-toggle" (click)="showPassword = !showPassword">
+              {{ showPassword ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+          <span class="field-hint" id="register-password-help">Entre 8 y 72 bytes UTF-8.</span>
+          @if (fieldError(registerForm, 'password'); as message) {
+            <span class="field-error" id="register-password-error">{{ message }}</span>
+          }
+
+          <label for="register-confirm-password">Confirma tu contraseña</label>
+          <input
+            id="register-confirm-password"
+            [type]="showPassword ? 'text' : 'password'"
+            formControlName="confirmPassword"
+            autocomplete="new-password"
+            placeholder="Repite tu contraseña"
+            [attr.aria-invalid]="confirmationError ? 'true' : null"
+            aria-describedby="register-confirm-password-error"
+          />
+          @if (confirmationError; as message) {
+            <span class="field-error" id="register-confirm-password-error">{{ message }}</span>
+          }
+
+          <button class="submit-button" type="submit" [disabled]="loading">
+            @if (loading) {
+              <span class="spinner" aria-hidden="true"></span>
+              Creando cuenta…
+            } @else {
+              Crear cuenta <span aria-hidden="true">→</span>
+            }
+          </button>
+        </form>
+      }
+    </div>
+  </div>
+</section>

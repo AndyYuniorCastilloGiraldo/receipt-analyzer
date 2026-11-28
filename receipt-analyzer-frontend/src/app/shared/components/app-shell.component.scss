@@ -1,0 +1,260 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.workspace {
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: #102b25;
+  color: #e8f1ec;
+  display: flex;
+  flex-direction: column;
+  inset: 0 auto 0 0;
+  padding: 1.65rem 1rem 1rem;
+  position: fixed;
+  width: 248px;
+  z-index: 3;
+}
+
+.brand {
+  align-items: center;
+  color: #fff;
+  display: flex;
+  font-size: 1.16rem;
+  font-weight: 750;
+  gap: 0.7rem;
+  margin: 0 0 3rem 0.55rem;
+  text-decoration: none;
+}
+
+.brand-light {
+  color: #8eb6a5;
+  font-weight: 500;
+}
+
+.brand-mark {
+  align-items: center;
+  background: #9de0bd;
+  border-radius: 0.75rem;
+  color: #102b25;
+  display: inline-flex;
+  font-weight: 800;
+  height: 2.2rem;
+  justify-content: center;
+  width: 2.2rem;
+}
+
+.nav-caption {
+  color: #83a196;
+  font-size: 0.65rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  margin: 0.25rem 0.75rem 0.65rem;
+}
+
+.side-nav,
+.sidebar-bottom {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.side-nav a,
+.sidebar-bottom > a,
+.logout-button {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 0.7rem;
+  color: #adc1b8;
+  cursor: pointer;
+  display: flex;
+  font-size: 0.88rem;
+  font-weight: 550;
+  gap: 0.85rem;
+  min-height: 2.8rem;
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  text-decoration: none;
+  transition: background 150ms ease, color 150ms ease;
+}
+
+.side-nav a:hover,
+.sidebar-bottom > a:hover,
+.logout-button:hover,
+.side-nav a.active,
+.sidebar-bottom > a.active {
+  background: #20443a;
+  color: #fff;
+}
+
+.side-nav a.active {
+  box-shadow: inset 3px 0 #9de0bd;
+}
+
+.nav-icon {
+  align-items: center;
+  display: inline-flex;
+  font-size: 1.15rem;
+  height: 1.25rem;
+  justify-content: center;
+  width: 1.25rem;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+}
+
+.user-summary {
+  align-items: center;
+  border-top: 1px solid #2b4a40;
+  display: flex;
+  gap: 0.7rem;
+  margin-top: 1rem;
+  padding: 1rem 0.25rem 0.3rem;
+}
+
+.avatar {
+  align-items: center;
+  background: #d7eee1;
+  border-radius: 50%;
+  color: #1b4438;
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 0.82rem;
+  font-weight: 750;
+  height: 2.15rem;
+  justify-content: center;
+  width: 2.15rem;
+}
+
+.user-copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+}
+
+.user-copy strong,
+.user-copy span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-copy strong {
+  color: #fff;
+  font-size: 0.79rem;
+  font-weight: 650;
+}
+
+.user-copy span {
+  color: #91aa9e;
+  font-size: 0.7rem;
+}
+
+.main-column {
+  margin-left: 248px;
+  min-height: 100vh;
+}
+
+.topbar {
+  align-items: center;
+  background: rgba(255, 255, 255, 0.88);
+  border-bottom: 1px solid #e6ebe7;
+  display: flex;
+  justify-content: space-between;
+  min-height: 78px;
+  padding: 0.8rem clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.topbar-kicker {
+  color: #668075;
+  font-size: 0.64rem;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+
+.topbar p {
+  color: #6b7771;
+  font-size: 0.82rem;
+  margin: 0.25rem 0 0;
+}
+
+.topbar-account {
+  text-decoration: none;
+}
+
+.avatar-small {
+  height: 2.35rem;
+  width: 2.35rem;
+}
+
+.page-content {
+  margin: 0 auto;
+  max-width: 1440px;
+  min-height: calc(100vh - 128px);
+  padding: clamp(1.4rem, 3.5vw, 3rem);
+}
+
+.app-footer {
+  color: #96a39d;
+  font-size: 0.72rem;
+  padding: 0 3rem 1rem;
+}
+
+@media (max-width: 760px) {
+  .sidebar {
+    bottom: 0;
+    height: 68px;
+    inset: auto 0 0;
+    padding: 0.4rem 0.35rem;
+    width: auto;
+  }
+
+  .brand,
+  .nav-caption,
+  .sidebar-bottom,
+  .side-nav a span:not(.nav-icon) {
+    display: none;
+  }
+
+  .side-nav {
+    align-items: center;
+    display: flex;
+    height: 100%;
+    justify-content: space-around;
+  }
+
+  .side-nav a {
+    border-radius: 0.75rem;
+    height: 48px;
+    justify-content: center;
+    min-height: 0;
+    padding: 0;
+    width: 52px;
+  }
+
+  .nav-icon {
+    font-size: 1.35rem;
+  }
+
+  .main-column {
+    margin-left: 0;
+    padding-bottom: 68px;
+  }
+
+  .topbar {
+    min-height: 68px;
+    padding: 0.7rem 1rem;
+  }
+
+  .page-content {
+    padding: 1.15rem 1rem 2rem;
+  }
+
+  .app-footer {
+    display: none;
+  }
+}

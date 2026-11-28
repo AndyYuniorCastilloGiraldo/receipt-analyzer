@@ -1,0 +1,46 @@
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">TUS ARTÍCULOS</span>
+    <h1>Productos</h1>
+    <p>Consulta los productos reconocidos en cada uno de tus recibos.</p>
+  </div>
+</section>
+
+<section class="panel selector-panel">
+  <label for="receipt-select">Selecciona un recibo</label>
+  @if (loadingReceipts) { <div class="loading-state"><span class="spinner"></span> Cargando recibos…</div> }
+  @else if (receipts.length) {
+    <select id="receipt-select" [ngModel]="selectedReceiptId" (ngModelChange)="selectReceipt($event)">
+      <option value="">Elige una compra para ver sus productos</option>
+      @for (receipt of receipts; track receipt.id) {
+        <option [value]="receipt.id">{{ receipt.storeName }} · {{ receipt.purchaseDate | date: 'mediumDate' }} · {{ receipt.total | currency: receipt.currency : 'symbol' : '1.2-2' }}</option>
+      }
+    </select>
+    <span class="selector-hint">Mostrando hasta 100 recibos recientes. Los productos se consultan desde el recibo seleccionado.</span>
+  } @else {
+    <div class="empty-state"><strong>Aún no tienes recibos</strong><span>Analiza un recibo para que podamos mostrar sus productos.</span><a class="button button-primary" routerLink="/receipts/analyze">Analizar un recibo</a></div>
+  }
+</section>
+
+@if (errorMessage) { <div class="notice notice-error" role="alert">{{ errorMessage }}</div> }
+
+@if (selectedReceipt; as receipt) {
+  <section class="panel products-panel">
+    <div class="panel-heading">
+      <div><span class="eyebrow">RECIBO #{{ receipt.id }}</span><h2>{{ receipt.storeName }}</h2><p>{{ receipt.purchaseDate | date: 'longDate' }}</p></div>
+      <a class="text-link" [routerLink]="['/receipts', receipt.id]">Ver recibo →</a>
+    </div>
+    @if (loadingProducts) { <div class="loading-state"><span class="spinner"></span> Cargando productos…</div> }
+    @else if (products.length) {
+      <div class="product-list">
+        <div class="product-header"><span>PRODUCTO</span><span>CANTIDAD</span><span>PRECIO UNITARIO</span><span>SUBTOTAL</span></div>
+        @for (product of products; track product.id) {
+          <div class="product-row"><span class="product-name"><span class="product-symbol">◈</span><strong>{{ product.name }}</strong></span><span>{{ product.quantity }}</span><span>{{ product.unitPrice | currency: receipt.currency : 'symbol' : '1.2-2' }}</span><strong>{{ product.subtotal | currency: receipt.currency : 'symbol' : '1.2-2' }}</strong></div>
+        }
+      </div>
+      <div class="product-total"><span>Total del recibo</span><strong>{{ receipt.total | currency: receipt.currency : 'symbol' : '1.2-2' }}</strong></div>
+    } @else {
+      <div class="empty-state"><strong>Este recibo no tiene productos disponibles</strong><span>El backend no devolvió productos asociados para esta compra.</span></div>
+    }
+  </section>
+}

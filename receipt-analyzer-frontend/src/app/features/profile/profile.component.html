@@ -1,0 +1,31 @@
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">TU CUENTA</span>
+    <h1>Mi perfil</h1>
+    <p>Información asociada a tu cuenta de AI Receipt Analyzer.</p>
+  </div>
+</section>
+
+@if (errorMessage) { <div class="notice notice-error" role="alert">{{ errorMessage }}</div> }
+@if (loading) {
+  <div class="panel loading-state"><span class="spinner"></span> Cargando tu perfil…</div>
+} @else if (profile) {
+  <section class="profile-layout">
+    <article class="panel profile-card">
+      <div class="profile-avatar">{{ profile.fullName.charAt(0).toUpperCase() }}</div>
+      <h2>{{ profile.fullName }}</h2>
+      <p>{{ profile.email }}</p>
+      <span class="account-badge"><span></span> Cuenta activa</span>
+      <div class="profile-divider"></div>
+      <div class="profile-fact"><span>Nombre completo</span><strong>{{ profile.fullName }}</strong></div>
+      <div class="profile-fact"><span>Correo electrónico</span><strong>{{ profile.email }}</strong></div>
+      <div class="profile-fact"><span>Miembro desde</span><strong>{{ profile.createdAt | date: 'longDate' }}</strong></div>
+    </article>
+    <aside class="panel account-actions">
+      <span class="security-icon">⌑</span>
+      <h2>Tu sesión está protegida</h2>
+      <p>Tu acceso se administra con el token de sesión actual. Cierra sesión al terminar de usar este dispositivo.</p>
+      <button type="button" class="button button-danger" (click)="logout()">Cerrar sesión</button>
+    </aside>
+  </section>
+}

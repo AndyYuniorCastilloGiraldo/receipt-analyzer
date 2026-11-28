@@ -1,0 +1,72 @@
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">TUS COMPRAS</span>
+    <h1>Historial de recibos</h1>
+    <p>Busca, filtra y revisa los recibos asociados a tu cuenta.</p>
+  </div>
+  <a class="button button-primary" routerLink="/receipts/analyze"><span aria-hidden="true">＋</span> Analizar recibo</a>
+</section>
+
+<section class="panel filters-panel" aria-label="Filtros de recibos">
+  <label class="filter-field store-filter">
+    <span>Tienda</span>
+    <input type="search" [(ngModel)]="storeName" (keyup.enter)="applyFilters()" placeholder="Buscar tienda" />
+  </label>
+  <label class="filter-field"><span>Desde</span><input type="date" [(ngModel)]="fromDate" /></label>
+  <label class="filter-field"><span>Hasta</span><input type="date" [(ngModel)]="toDate" /></label>
+  <label class="filter-field sort-filter">
+    <span>Orden</span>
+    <select [(ngModel)]="direction">
+      <option value="DESC">Más recientes</option>
+      <option value="ASC">Más antiguos</option>
+    </select>
+  </label>
+  <button class="button button-secondary apply-button" type="button" (click)="applyFilters()" [disabled]="loading">Aplicar filtros</button>
+</section>
+
+@if (errorMessage) { <div class="notice notice-error" role="alert">{{ errorMessage }}</div> }
+
+<section class="panel history-panel">
+  @if (loading) {
+    <div class="loading-state"><span class="spinner"></span> Cargando tus recibos…</div>
+  } @else if (history?.content?.length) {
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tienda</th><th>Fecha de compra</th><th>Moneda</th><th class="amount-column">Total</th><th></th></tr></thead>
+        <tbody>
+          @for (receipt of history?.content; track receipt.id) {
+            <tr>
+              <td>
+                <span class="table-store"><span class="store-avatar">{{ receipt.storeName.charAt(0).toUpperCase() }}</span><strong>{{ receipt.storeName }}</strong></span>
+                @if (receipt.merchantTaxId) { <small class="history-subline">RUC {{ receipt.merchantTaxId }}</small> }
+                @if (receipt.merchantAddress) { <small class="history-subline">{{ receipt.merchantAddress }}</small> }
+                @if (receipt.receiptNumber || receipt.receiptType) { <small class="history-subline">{{ receipt.receiptType }}@if (receipt.receiptNumber) { · {{ receipt.receiptNumber }}}</small> }
+                @for (entry of additionalDataEntries(receipt.additionalData); track entry[0]) { <small class="history-subline">{{ entry[0] }}: {{ entry[1] }}</small> }
+              </td>
+              <td>{{ receipt.purchaseDate | date: 'mediumDate' }}@if (receipt.purchaseTime) { <small class="history-subline">{{ receipt.purchaseTime }}</small> }</td>
+              <td><span class="currency-badge">{{ receipt.currency }}</span></td>
+              <td class="amount-column amount">{{ receipt.total | currency: receipt.currency : 'symbol' : '1.2-2' }}
+                @if (receipt.subtotal != null) { <small class="history-subline">Subtotal {{ receipt.subtotal | currency: receipt.currency : 'symbol' : '1.2-2' }}</small> }
+                @if (receipt.taxAmount != null) { <small class="history-subline">IGV/impuestos {{ receipt.taxAmount | currency: receipt.currency : 'symbol' : '1.2-2' }}</small> }
+                @if (receipt.discounts != null) { <small class="history-subline">Descuentos {{ receipt.discounts | currency: receipt.currency : 'symbol' : '1.2-2' }}</small> }
+                @if (receipt.tip != null) { <small class="history-subline">Propina {{ receipt.tip | currency: receipt.currency : 'symbol' : '1.2-2' }}</small> }
+              </td>
+              <td><a class="row-link" [routerLink]="['/receipts', receipt.id]" [attr.aria-label]="'Ver recibo de ' + receipt.storeName">Ver detalle →</a></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <span>{{ history?.totalElements }} recibos · página {{ (history?.page ?? 0) + 1 }} de {{ history?.totalPages || 1 }}</span>
+      <div>
+        <button type="button" class="page-button" (click)="changePage(page - 1)" [disabled]="history?.first || loading">← Anterior</button>
+        <button type="button" class="page-button" (click)="changePage(page + 1)" [disabled]="history?.last || loading">Siguiente →</button>
+      </div>
+    </div>
+  } @else if (history) {
+    <div class="empty-state"><span class="empty-icon">▤</span><strong>No encontramos recibos</strong><span>Prueba cambiando los filtros o analiza una nueva compra.</span><a class="button button-primary" routerLink="/receipts/analyze">Analizar un recibo</a></div>
+  } @else if (!errorMessage) {
+    <div class="loading-state"><span class="spinner"></span> Cargando tus recibos…</div>
+  }
+</section>

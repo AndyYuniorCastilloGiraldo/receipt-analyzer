@@ -1,0 +1,12 @@
+spring:
+  datasource:
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  ai:
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:}
+
+app:
+  ai:
+    enabled: ${AI_ENABLED:true}

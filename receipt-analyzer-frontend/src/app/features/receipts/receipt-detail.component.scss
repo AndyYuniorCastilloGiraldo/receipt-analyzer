@@ -1,0 +1,33 @@
+.detail-grid { display: grid; gap: 1rem; grid-template-columns: minmax(260px, 0.75fr) minmax(0, 1.25fr); margin-top: 1.5rem; }
+.receipt-overview, .products-panel { padding: 1.35rem; }
+.overview-title { align-items: center; display: flex; gap: 0.8rem; }
+.overview-title > div > span { color: #98a39c; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; }
+.overview-title h2 { color: #2b4938; font-size: 1.05rem; margin: 0.25rem 0 0; }
+.store-avatar { align-items: center; background: #eaf4ec; border-radius: 0.75rem; color: #397b5e; display: inline-flex; font-size: 1rem; font-weight: 750; height: 2.8rem; justify-content: center; width: 2.8rem; }
+.overview-total { border-bottom: 1px solid #edf1ed; display: grid; gap: 0.45rem; margin-top: 1.7rem; padding-bottom: 1.2rem; }
+.overview-total span, dt { color: #89958e; font-size: 0.7rem; }
+.overview-total strong { color: #214734; font-size: 1.75rem; letter-spacing: -0.035em; }
+.receipt-facts { display: grid; gap: 0.9rem; margin: 1rem 0 0; }
+.receipt-facts > div { display: flex; justify-content: space-between; gap: 1rem; }
+.receipt-facts dd { color: #405649; font-size: 0.75rem; margin: 0; text-align: right; }
+.receipt-breakdown, .receipt-additional-data { border-top: 1px solid #edf1ed; display: grid; gap: 0.65rem; margin: 1rem 0 0; padding-top: 0.9rem; }
+.receipt-breakdown > div { align-items: center; color: #728078; display: flex; font-size: 0.72rem; justify-content: space-between; gap: 0.75rem; }
+.receipt-breakdown strong { color: #405649; font-size: 0.74rem; }
+.receipt-additional-data > div { display: grid; gap: 0.2rem; }
+.receipt-additional-data dt { color: #89958e; font-size: 0.66rem; }
+.receipt-additional-data dd { color: #405649; font-size: 0.73rem; margin: 0; overflow-wrap: anywhere; }
+.panel-heading { margin-bottom: 1rem; }
+.panel-heading h2 { color: #284735; font-size: 0.95rem; margin: 0; }
+.panel-heading p { color: #8a9690; font-size: 0.72rem; margin: 0.35rem 0 0; }
+.product-row { align-items: center; border-top: 1px solid #edf1ed; display: flex; gap: 0.7rem; padding: 0.8rem 0; }
+.product-symbol { align-items: center; background: #f0edfc; border-radius: 0.58rem; color: #7765b8; display: flex; flex: 0 0 auto; height: 2.25rem; justify-content: center; width: 2.25rem; }
+.product-name { display: grid; gap: 0.25rem; min-width: 0; }
+.product-name strong { color: #42584a; font-size: 0.77rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.product-name small { color: #909c95; font-size: 0.66rem; }
+.product-extras { color: #87958d; font-size: 0.64rem; line-height: 1.4; overflow-wrap: anywhere; }
+.product-subtotal { color: #375341; font-size: 0.75rem; margin-left: auto; white-space: nowrap; }
+.detail-total { align-items: center; border-top: 1px solid #dfe8e0; color: #4d6154; display: flex; font-size: 0.8rem; justify-content: space-between; margin-top: 0.5rem; padding-top: 1rem; }
+.detail-total strong { color: #214734; font-size: 1rem; }
+.inline-empty { color: #87958d; font-size: 0.76rem; padding: 1.5rem 0; }
+.loading-state { align-items: center; color: #77877e; display: flex; gap: 0.7rem; justify-content: center; min-height: 220px; }
+@media(max-width: 760px) { .detail-grid { grid-template-columns: 1fr; } }

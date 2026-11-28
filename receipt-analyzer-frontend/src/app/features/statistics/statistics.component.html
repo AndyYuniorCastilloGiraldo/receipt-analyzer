@@ -1,0 +1,97 @@
+<section class="page-heading">
+  <div>
+    <span class="eyebrow">TUS DATOS, CON CONTEXTO</span>
+    <h1>Estadísticas</h1>
+    <p>Explora tus gastos usando los recibos guardados en tu cuenta.</p>
+  </div>
+</section>
+
+<section class="panel period-panel">
+  <div><strong>Período</strong><span>Las fechas son inclusivas</span></div>
+  <label><span>Desde</span><input type="date" [(ngModel)]="fromDate" /></label>
+  <label><span>Hasta</span><input type="date" [(ngModel)]="toDate" /></label>
+  <button type="button" class="button button-secondary" (click)="load()" [disabled]="loading">Actualizar</button>
+</section>
+
+@if (errorMessage) { <div class="notice notice-error" role="alert">{{ errorMessage }}</div> }
+
+@if (loading) {
+  <div class="panel loading-state"><span class="spinner"></span> Cargando tus estadísticas…</div>
+} @else if (statistics) {
+  <section class="currency-grid">
+    @for (currency of statistics.expensesByCurrency; track currency.currency) {
+      <article class="panel currency-card"><span class="currency-mark">{{ currency.currency }}</span><div><span>Gasto total</span><strong>{{ currency.total | currency: currency.currency : 'symbol' : '1.2-2' }}</strong><small>{{ currency.receiptCount }} recibos</small></div></article>
+    } @empty {
+      <article class="panel no-currency"><strong>Sin gastos para este período</strong><span>Prueba otro rango o analiza un nuevo recibo.</span></article>
+    }
+  </section>
+
+  @if (statistics.expensesComponentsByCurrency?.length) {
+    <section class="panel expense-components">
+      <div class="panel-heading"><div><h2>Desglose de gastos disponible</h2><p>Solo incluye importes presentes en los recibos del período.</p></div></div>
+      <div class="component-grid">
+        @for (row of statistics.expensesComponentsByCurrency; track row.currency) {
+          <article class="component-card">
+            <strong>{{ row.currency }}</strong>
+            @if (row.subtotal != null) { <div><span>Subtotal</span><b>{{ row.subtotal | currency: row.currency : 'symbol' : '1.2-2' }}</b></div> }
+            @if (row.taxAmount != null) { <div><span>IGV / impuestos</span><b>{{ row.taxAmount | currency: row.currency : 'symbol' : '1.2-2' }}</b></div> }
+            @if (row.discounts != null) { <div><span>Descuentos</span><b>{{ row.discounts | currency: row.currency : 'symbol' : '1.2-2' }}</b></div> }
+            @if (row.tip != null) { <div><span>Propinas</span><b>{{ row.tip | currency: row.currency : 'symbol' : '1.2-2' }}</b></div> }
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="statistics-grid">
+    <article class="panel data-panel">
+      <div class="panel-heading"><div><h2>Gastos por mes</h2><p>Comparación relativa dentro de cada moneda</p></div><span class="chart-icon">▥</span></div>
+      @if (statistics.expensesByMonth.length) {
+        <div class="bar-list">
+          @for (row of statistics.expensesByMonth; track row.month + row.currency) {
+            <div class="bar-item"><div class="bar-label"><span>{{ row.month }} <i>{{ row.currency }}</i></span><strong>{{ row.total | currency: row.currency : 'symbol' : '1.2-2' }}</strong></div><div class="bar-track"><span class="bar-fill" [style.width.%]="monthlyWidth(row.total, row.currency)"></span></div><small>{{ row.receiptCount }} recibos</small></div>
+          }
+        </div>
+      } @else { <div class="inline-empty">No hay gastos mensuales para el período.</div> }
+    </article>
+
+    <article class="panel data-panel">
+      <div class="panel-heading"><div><h2>Gastos por tienda</h2><p>Tiendas con recibos en el período</p></div><span class="chart-icon store-chart">⌂</span></div>
+      @if (statistics.expensesByStore.length) {
+        <div class="bar-list">
+          @for (row of statistics.expensesByStore; track row.storeName + row.currency) {
+            <div class="bar-item"><div class="bar-label"><span class="store-name">{{ row.storeName }} <i>{{ row.currency }}</i></span><strong>{{ row.total | currency: row.currency : 'symbol' : '1.2-2' }}</strong></div><div class="bar-track"><span class="bar-fill store-fill" [style.width.%]="storeWidth(row.total, row.currency)"></span></div><small>{{ row.receiptCount }} recibos</small></div>
+          }
+        </div>
+      } @else { <div class="inline-empty">No hay tiendas para este período.</div> }
+    </article>
+  </section>
+
+  <section class="panel top-products">
+    <div class="panel-heading"><div><h2>Productos más comprados</h2><p>Según la cantidad acumulada en tus recibos</p></div><span class="chart-icon product-chart">◈</span></div>
+    @if (statistics.mostPurchasedProducts.length) {
+      <div class="top-product-list">
+        @for (product of statistics.mostPurchasedProducts; track product.name) {
+          <div class="top-product-row"><span class="rank">{{ $index + 1 }}</span><strong>{{ product.name }}</strong><span>{{ product.receiptCount }} recibos</span><b>{{ product.totalQuantity }} unidades</b></div>
+        }
+      </div>
+    } @else { <div class="inline-empty">Aún no hay productos suficientes para un resumen.</div> }
+  </section>
+
+  @if (statistics.productsByCategory?.length) {
+    <section class="panel top-products category-panel">
+      <div class="panel-heading"><div><h2>Productos por categoría</h2><p>Clasificación extraída de los productos guardados.</p></div><span class="chart-icon product-chart">◈</span></div>
+      <div class="category-list">
+        @for (entry of statistics.productsByCategory; track entry.category) {
+          <div class="bar-item">
+            <div class="bar-label"><span>{{ entry.category }}</span><strong>{{ entry.totalQuantity }} unidades</strong></div>
+            <div class="bar-track"><span class="bar-fill category-fill" [style.width.%]="categoryWidth(entry.totalQuantity)"></span></div>
+            <small>{{ entry.productCount }} productos</small>
+          </div>
+        }
+      </div>
+    </section>
+  }
+} @else {
+  <div class="panel inline-empty">No se recibió información estadística.</div>
+}

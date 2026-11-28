@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-ReceiptAnalyzerApiApplication<receipt-analyzer-api>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.receiptanalyzer.ReceiptAnalyzerApiApplication",
+            "projectName": "receipt-analyzer-api",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
