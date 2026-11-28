@@ -27,6 +27,10 @@ export class ProductsComponent implements OnInit, OnDestroy {
   protected errorMessage = '';
   private productsRequest?: Subscription;
 
+  protected additionalDataEntries(data?: Record<string, string> | null): [string, string][] {
+    return Object.entries(data ?? {});
+  }
+
   ngOnDestroy(): void {
     this.productsRequest?.unsubscribe();
   }

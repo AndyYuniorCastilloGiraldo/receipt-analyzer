@@ -68,7 +68,10 @@ public class ReceiptAnalysisController {
     }
 
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "Analyze and save a receipt image with Gemini")
+    @Operation(
+            summary = "Analyze and save a receipt image with Gemini",
+            description = "Extracts visible merchant, receipt totals, product details and safe commercial "
+                    + "metadata. Card/security credentials and unnecessary customer personal data are excluded.")
     public ApiResponse<ReceiptWithProductsResponse> analyzeAndSave(
             Authentication authentication,
             @Parameter(description = "JPEG, PNG, or WebP receipt image (maximum 10 MB)")

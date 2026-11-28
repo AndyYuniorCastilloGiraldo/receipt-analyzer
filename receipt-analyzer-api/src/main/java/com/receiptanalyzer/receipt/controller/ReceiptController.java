@@ -68,7 +68,8 @@ public class ReceiptController {
     @Operation(
             summary = "Get paginated receipt history for the authenticated user",
             description = "Filter by store-name substring and purchase-date range. "
-                    + "Results are ordered by purchase date, then receipt ID.")
+                    + "Results include the receipt's optional commercial/tax metadata and are ordered "
+                    + "by purchase date, then receipt ID. Older receipts return null or empty optional fields.")
     public ApiResponse<ReceiptHistoryResponse> findHistory(
             Authentication authentication,
             @Parameter(description = "Zero-based page index", example = "0")
@@ -98,7 +99,8 @@ public class ReceiptController {
     @Operation(
             summary = "Get spending statistics for the authenticated user",
             description = "Returns expense totals by currency, monthly and store breakdowns, "
-                    + "and the ten most purchased products. Optional date bounds are inclusive.")
+                    + "the ten most purchased products, optional tax/discount/tip totals and product "
+                    + "category summaries when available. Optional date bounds are inclusive.")
     public ApiResponse<ReceiptStatisticsResponse> findStatistics(
             Authentication authentication,
             @Parameter(description = "Inclusive start date (ISO-8601)", example = "2026-01-01")
@@ -113,7 +115,10 @@ public class ReceiptController {
     }
 
     @GetMapping("/{id}")
-    @Operation(summary = "Get one receipt belonging to the authenticated user")
+    @Operation(
+            summary = "Get one receipt belonging to the authenticated user",
+            description = "Returns the receipt and optional merchant, payment, tax and commercial metadata. "
+                    + "Fields absent from older receipts are null or empty.")
     public ApiResponse<ReceiptResponse> findById(
             Authentication authentication,
             @PathVariable @Positive Long id) {

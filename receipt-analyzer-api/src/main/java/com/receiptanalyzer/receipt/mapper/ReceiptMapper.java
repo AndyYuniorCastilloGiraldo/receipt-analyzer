@@ -1,6 +1,9 @@
 package com.receiptanalyzer.receipt.mapper;
 
+import java.math.BigDecimal;
+import java.time.LocalTime;
 import java.util.Locale;
+import java.util.Map;
 
 import org.springframework.stereotype.Component;
 
@@ -84,7 +87,7 @@ public class ReceiptMapper {
                 receipt.getTaxAmount(),
                 receipt.getDiscounts(),
                 receipt.getTip(),
-                additionalDataMapper.sanitizeText(receipt.getPaymentMethod()),
+                additionalDataMapper.sanitizePaymentMethod(receipt.getPaymentMethod()),
                 additionalDataMapper.sanitizeText(receipt.getObservations()),
                 additionalDataMapper.fromJson(receipt.getAdditionalData()));
     }
@@ -93,16 +96,16 @@ public class ReceiptMapper {
             Receipt receipt,
             String merchantTaxId,
             String merchantAddress,
-            java.time.LocalTime purchaseTime,
+            LocalTime purchaseTime,
             String receiptNumber,
             String receiptType,
-            java.math.BigDecimal subtotal,
-            java.math.BigDecimal taxAmount,
-            java.math.BigDecimal discounts,
-            java.math.BigDecimal tip,
+            BigDecimal subtotal,
+            BigDecimal taxAmount,
+            BigDecimal discounts,
+            BigDecimal tip,
             String paymentMethod,
             String observations,
-            java.util.Map<String, String> additionalData) {
+            Map<String, String> additionalData) {
         receipt.setMerchantTaxId(trimToNull(merchantTaxId));
         receipt.setMerchantAddress(trimToNull(merchantAddress));
         receipt.setPurchaseTime(purchaseTime);
@@ -112,7 +115,7 @@ public class ReceiptMapper {
         receipt.setTaxAmount(taxAmount);
         receipt.setDiscounts(discounts);
         receipt.setTip(tip);
-        receipt.setPaymentMethod(additionalDataMapper.sanitizeText(paymentMethod));
+        receipt.setPaymentMethod(additionalDataMapper.sanitizePaymentMethod(paymentMethod));
         receipt.setObservations(additionalDataMapper.sanitizeText(observations));
         receipt.setAdditionalData(additionalDataMapper.toJson(additionalData));
     }

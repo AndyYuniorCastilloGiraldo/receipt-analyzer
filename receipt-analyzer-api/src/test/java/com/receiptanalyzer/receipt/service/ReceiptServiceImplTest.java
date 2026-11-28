@@ -24,10 +24,12 @@ import com.receiptanalyzer.product.mapper.ProductMapper;
 import com.receiptanalyzer.product.repository.ProductRepository;
 import com.receiptanalyzer.receipt.dto.ReceiptResponse;
 import com.receiptanalyzer.receipt.entity.Receipt;
+import com.receiptanalyzer.receipt.mapper.ReceiptAdditionalDataMapper;
 import com.receiptanalyzer.receipt.mapper.ReceiptMapper;
 import com.receiptanalyzer.receipt.repository.ReceiptRepository;
 import com.receiptanalyzer.shared.exception.BusinessException;
 import com.receiptanalyzer.user.repository.UserRepository;
+import tools.jackson.databind.ObjectMapper;
 
 class ReceiptServiceImplTest {
 
@@ -41,7 +43,7 @@ class ReceiptServiceImplTest {
                 receiptRepository,
                 mock(ProductRepository.class),
                 mock(UserRepository.class),
-                new ReceiptMapper(),
+                new ReceiptMapper(new ReceiptAdditionalDataMapper(new ObjectMapper())),
                 mock(ProductMapper.class));
     }
 

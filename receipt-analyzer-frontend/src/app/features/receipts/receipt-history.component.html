@@ -41,6 +41,8 @@
                 @if (receipt.merchantTaxId) { <small class="history-subline">RUC {{ receipt.merchantTaxId }}</small> }
                 @if (receipt.merchantAddress) { <small class="history-subline">{{ receipt.merchantAddress }}</small> }
                 @if (receipt.receiptNumber || receipt.receiptType) { <small class="history-subline">{{ receipt.receiptType }}@if (receipt.receiptNumber) { · {{ receipt.receiptNumber }}}</small> }
+                @if (receipt.paymentMethod) { <small class="history-subline">Pago: {{ receipt.paymentMethod }}</small> }
+                @if (receipt.observations) { <small class="history-subline">{{ receipt.observations }}</small> }
                 @for (entry of additionalDataEntries(receipt.additionalData); track entry[0]) { <small class="history-subline">{{ entry[0] }}: {{ entry[1] }}</small> }
               </td>
               <td>{{ receipt.purchaseDate | date: 'mediumDate' }}@if (receipt.purchaseTime) { <small class="history-subline">{{ receipt.purchaseTime }}</small> }</td>

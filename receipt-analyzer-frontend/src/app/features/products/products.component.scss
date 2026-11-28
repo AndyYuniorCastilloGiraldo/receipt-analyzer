@@ -13,8 +13,10 @@
 .product-header { background: #f7f9f7; color: #8a9690; font-size: 0.62rem; font-weight: 700; padding: 0.75rem; }
 .product-header span:last-child, .product-row > strong { text-align: right; }
 .product-row { border-top: 1px solid #edf1ed; color: #66756c; font-size: 0.75rem; padding: 0.75rem; }
-.product-name { align-items: center; display: flex; gap: 0.6rem; min-width: 0; }
+.product-name { align-items: flex-start; display: flex; gap: 0.6rem; min-width: 0; }
+.product-copy { display: grid; gap: 0.22rem; min-width: 0; }
 .product-name strong { color: #405649; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.product-copy small { color: #89968e; font-size: 0.64rem; overflow-wrap: anywhere; }
 .product-symbol { align-items: center; background: #f0edfc; border-radius: 0.55rem; color: #7765b8; display: inline-flex; flex: 0 0 auto; height: 2rem; justify-content: center; width: 2rem; }
 .product-row > strong { color: #3a5545; white-space: nowrap; }
 .product-total { align-items: center; border-top: 1px solid #dfe8e0; color: #4e6255; display: flex; font-size: 0.8rem; justify-content: space-between; margin-top: 0.4rem; padding: 1rem 0.75rem 0; }

@@ -14,12 +14,17 @@ import tools.jackson.databind.ObjectMapper;
 public class ReceiptAdditionalDataMapper {
 
     private static final Pattern SENSITIVE_FIELD = Pattern.compile(
-            "(?i)(cvv|cvc|security.?code|card.?number|credit.?card|debit.?card|"
-                    + "bank|iban|routing.?number|account.?number|password|credential|secret|token|"
-                    + "customer|client|consumer|email|phone|mobile|personal.?id|passport|dni)");
+            "(?i)(cvv|cvc|\\bpin\\b|security.?code|card.?number|card.?holder|holder.?name|"
+                    + "credit.?card|debit.?card|authorization.?code|access.?code|"
+                    + "bank|iban|routing.?number|account|password|credential|secret|token|username|"
+                    + "customer|client|consumer|buyer|cashier|seller|email|phone|mobile|personal.?id|"
+                    + "passport|dni|identity)");
     private static final Pattern SENSITIVE_VALUE = Pattern.compile(
-            "(?i)(\\b\\d{12,19}\\b|\\b[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}\\b|"
-                    + "\\b(cvv|cvc|security code|password|account number|card number)\\b)");
+            "(?i)((?<!\\d)(?:\\d[ -]?){9,19}(?!\\d)|\\b[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}\\b|"
+                    + "\\b(cvv|cvc|pin|security code|password|credential|secret|token|username|"
+                    + "authorization|access code|api key|access key|bearer|account number|card number|"
+                    + "cardholder|customer|client|buyer|"
+                    + "phone|mobile|personal id|identity)\\b)");
 
     private static final TypeReference<Map<String, String>> MAP_TYPE = new TypeReference<>() {
     };
@@ -65,10 +70,14 @@ public class ReceiptAdditionalDataMapper {
             }
             String normalizedKey = key.trim();
             String normalizedValue = value.trim();
+            boolean paymentMethodWithDigits = normalizedKey.matches("(?i).*payment.?method.*")
+                    && normalizedValue.chars().anyMatch(Character::isDigit);
             if (normalizedKey.isEmpty()
+                    || safeData.size() >= 50
                     || normalizedKey.length() > 80
                     || normalizedValue.isEmpty()
                     || normalizedValue.length() > 500
+                    || paymentMethodWithDigits
                     || SENSITIVE_FIELD.matcher(normalizedKey).find()
                     || SENSITIVE_VALUE.matcher(normalizedValue).find()) {
                 return;
@@ -84,6 +93,14 @@ public class ReceiptAdditionalDataMapper {
         }
         String normalized = value.trim();
         if (normalized.length() > 500 || SENSITIVE_VALUE.matcher(normalized).find()) {
+            return null;
+        }
+        return normalized;
+    }
+
+    public String sanitizePaymentMethod(String value) {
+        String normalized = sanitizeText(value);
+        if (normalized == null || normalized.chars().anyMatch(Character::isDigit)) {
             return null;
         }
         return normalized;

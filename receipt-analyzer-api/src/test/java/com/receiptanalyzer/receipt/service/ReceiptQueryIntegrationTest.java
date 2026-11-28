@@ -46,8 +46,35 @@ class ReceiptQueryIntegrationTest {
     void historyAndStatisticsArePaginatedFilteredAndIsolatedByAuthenticatedUser() throws Exception {
         String ownerEmail = createUser("owner");
         String otherEmail = createUser("other");
-        saveReceipt(ownerEmail, "Market One", LocalDate.of(2026, 1, 15), "15.00", "USD",
-                product("Coffee", "2", "5.00", "10.00"));
+        var detailedReceipt = receiptService.createWithProducts(
+                ownerEmail,
+                new CreateReceiptWithProductsRequest(
+                        "Market One",
+                        LocalDate.of(2026, 1, 15),
+                        new BigDecimal("15.00"),
+                        "USD",
+                        List.of(new CreateReceiptProductRequest(
+                                "Coffee",
+                                new BigDecimal("2"),
+                                new BigDecimal("5.00"),
+                                new BigDecimal("10.00"),
+                                "bag",
+                                null,
+                                new BigDecimal("1.00"),
+                                "Beverages",
+                                null)),
+                        "20123456789",
+                        "Av. Comercio",
+                        null,
+                        "F001-1",
+                        "Factura",
+                        new BigDecimal("14.00"),
+                        new BigDecimal("1.00"),
+                        null,
+                        null,
+                        "Efectivo",
+                        null,
+                        null));
         saveReceipt(ownerEmail, "Market Two", LocalDate.of(2026, 2, 2), "8.00", "USD",
                 product("Coffee", "1", "8.00", "8.00"));
         saveReceipt(ownerEmail, "Other Store", LocalDate.of(2026, 1, 20), "30.00", "PEN",
@@ -55,6 +82,21 @@ class ReceiptQueryIntegrationTest {
         saveReceipt(otherEmail, "Market One", LocalDate.of(2026, 1, 15), "999.00", "USD",
                 product("Coffee", "99", "10.00", "990.00"));
         String token = tokenFor(ownerEmail);
+
+        mockMvc.perform(get("/v1/receipts/{id}", detailedReceipt.receiptId())
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.merchantTaxId").value("20123456789"))
+                .andExpect(jsonPath("$.data.merchantAddress").value("Av. Comercio"))
+                .andExpect(jsonPath("$.data.receiptNumber").value("F001-1"))
+                .andExpect(jsonPath("$.data.taxAmount").value(1.0));
+
+        mockMvc.perform(get("/v1/receipts/{id}/products", detailedReceipt.receiptId())
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].unit").value("bag"))
+                .andExpect(jsonPath("$.data[0].category").value("Beverages"))
+                .andExpect(jsonPath("$.data[0].taxAmount").value(1.0));
 
         mockMvc.perform(get("/v1/receipts/history")
                         .header("Authorization", "Bearer " + token)
@@ -67,6 +109,7 @@ class ReceiptQueryIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.content.length()").value(1))
                 .andExpect(jsonPath("$.data.content[0].storeName").value("Market One"))
+                .andExpect(jsonPath("$.data.content[0].merchantTaxId").value("20123456789"))
                 .andExpect(jsonPath("$.data.totalElements").value(1))
                 .andExpect(jsonPath("$.data.page").value(0))
                 .andExpect(jsonPath("$.data.size").value(1));
@@ -85,7 +128,12 @@ class ReceiptQueryIntegrationTest {
                 .andExpect(jsonPath("$.data.expensesByStore.length()").value(3))
                 .andExpect(jsonPath("$.data.mostPurchasedProducts[0].name").value("Coffee"))
                 .andExpect(jsonPath("$.data.mostPurchasedProducts[0].totalQuantity").value(3.0))
-                .andExpect(jsonPath("$.data.mostPurchasedProducts[0].receiptCount").value(2));
+                .andExpect(jsonPath("$.data.mostPurchasedProducts[0].receiptCount").value(2))
+                .andExpect(jsonPath("$.data.expensesComponentsByCurrency.length()").value(1))
+                .andExpect(jsonPath("$.data.expensesComponentsByCurrency[0].currency").value("USD"))
+                .andExpect(jsonPath("$.data.expensesComponentsByCurrency[0].taxAmount").value(1.0))
+                .andExpect(jsonPath("$.data.productsByCategory[0].category").value("Beverages"))
+                .andExpect(jsonPath("$.data.productsByCategory[0].totalQuantity").value(2.0));
 
         mockMvc.perform(get("/v1/receipts/history")
                         .header("Authorization", "Bearer " + token)

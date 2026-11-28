@@ -33,7 +33,7 @@ public record AnalyzedReceiptDto(
         @PositiveOrZero @Digits(integer = 10, fraction = 2) BigDecimal tip,
         @Size(max = 100) String paymentMethod,
         @Size(max = 500) String observations,
-        Map<String, String> additionalData) {
+        @Size(max = 50) Map<String, String> additionalData) {
 
     public AnalyzedReceiptDto(
             String storeName,

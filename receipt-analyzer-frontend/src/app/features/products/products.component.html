@@ -27,7 +27,7 @@
 @if (selectedReceipt; as receipt) {
   <section class="panel products-panel">
     <div class="panel-heading">
-      <div><span class="eyebrow">RECIBO #{{ receipt.id }}</span><h2>{{ receipt.storeName }}</h2><p>{{ receipt.purchaseDate | date: 'longDate' }}</p></div>
+      <div><span class="eyebrow">RECIBO #{{ receipt.id }}</span><h2>{{ receipt.storeName }}</h2><p>{{ receipt.purchaseDate | date: 'longDate' }}@if (receipt.merchantTaxId) { · RUC {{ receipt.merchantTaxId }}}</p></div>
       <a class="text-link" [routerLink]="['/receipts', receipt.id]">Ver recibo →</a>
     </div>
     @if (loadingProducts) { <div class="loading-state"><span class="spinner"></span> Cargando productos…</div> }
@@ -35,7 +35,21 @@
       <div class="product-list">
         <div class="product-header"><span>PRODUCTO</span><span>CANTIDAD</span><span>PRECIO UNITARIO</span><span>SUBTOTAL</span></div>
         @for (product of products; track product.id) {
-          <div class="product-row"><span class="product-name"><span class="product-symbol">◈</span><strong>{{ product.name }}</strong></span><span>{{ product.quantity }}</span><span>{{ product.unitPrice | currency: receipt.currency : 'symbol' : '1.2-2' }}</span><strong>{{ product.subtotal | currency: receipt.currency : 'symbol' : '1.2-2' }}</strong></div>
+          <div class="product-row">
+            <span class="product-name"><span class="product-symbol">◈</span><span class="product-copy"><strong>{{ product.name }}</strong>
+              @if (product.category) { <small>{{ product.category }}</small> }
+              @if (product.discount != null || product.taxAmount != null || additionalDataEntries(product.additionalData).length) {
+                <small class="product-extras">
+                  @if (product.discount != null) { Descuento: {{ product.discount | currency: receipt.currency : 'symbol' : '1.2-2' }} }
+                  @if (product.taxAmount != null) { · Impuesto: {{ product.taxAmount | currency: receipt.currency : 'symbol' : '1.2-2' }} }
+                  @for (entry of additionalDataEntries(product.additionalData); track entry[0]) { · {{ entry[0] }}: {{ entry[1] }} }
+                </small>
+              }
+            </span></span>
+            <span>{{ product.quantity }}{{ product.unit ? ' ' + product.unit : '' }}</span>
+            <span>{{ product.unitPrice | currency: receipt.currency : 'symbol' : '1.2-2' }}</span>
+            <strong>{{ product.subtotal | currency: receipt.currency : 'symbol' : '1.2-2' }}</strong>
+          </div>
         }
       </div>
       <div class="product-total"><span>Total del recibo</span><strong>{{ receipt.total | currency: receipt.currency : 'symbol' : '1.2-2' }}</strong></div>

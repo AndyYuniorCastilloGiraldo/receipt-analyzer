@@ -3,7 +3,7 @@
 .upload-panel { background: white; padding: 1.25rem; }
 .drop-zone { align-items: center; background: #fbfdfb; border: 1.5px dashed #c9d9cc; border-radius: 0.8rem; display: flex; flex-direction: column; justify-content: center; min-height: 320px; padding: 1.5rem; text-align: center; }
 .drop-zone.dragging { background: #edf8ef; border-color: #4a9b69; }
-.upload-icon, .result-check { align-items: center; background: #e5f4e8; border-radius: 50%; color: #387952; display: flex; height: 3rem; justify-content: center; width: 3rem; }
+.upload-icon { align-items: center; background: #e5f4e8; border-radius: 50%; color: #387952; display: flex; height: 3rem; justify-content: center; width: 3rem; }
 .upload-icon { font-size: 1.6rem; margin-bottom: 0.8rem; }
 .drop-zone h2, .result-heading h2 { color: #294638; font-size: 1rem; margin: 0; }
 .drop-zone p, .result-heading p { color: #84938a; font-size: 0.76rem; margin: 0.45rem 0 1rem; }
@@ -32,17 +32,12 @@
 .result-summary > div { display: grid; gap: 0.3rem; min-width: 0; }
 .result-summary span { color: #89968e; font-size: 0.66rem; }
 .result-summary strong { color: #334d3e; font-size: 0.78rem; overflow-wrap: anywhere; }
-.analysis-extra-data { background: #fbfcfb; border: 1px solid #edf1ed; border-radius: 0.65rem; display: grid; gap: 0.65rem; margin: 0.65rem 0 0; padding: 0.8rem; }
-.analysis-extra-data > div { display: grid; gap: 0.2rem; }
-.analysis-extra-data dt { color: #89958e; font-size: 0.65rem; }
-.analysis-extra-data dd { color: #405649; font-size: 0.72rem; margin: 0; overflow-wrap: anywhere; }
 .products-heading { align-items: center; color: #334d3e; display: flex; font-size: 0.84rem; justify-content: space-between; margin: 1.25rem 0 0.55rem; }
 .products-heading span { background: #edf5ef; border-radius: 999px; color: #5e8068; font-size: 0.67rem; padding: 0.25rem 0.5rem; }
 .analyzed-products { border-top: 1px solid #edf1ed; }
 .analyzed-product { align-items: center; border-bottom: 1px solid #edf1ed; display: flex; gap: 0.65rem; padding: 0.7rem 0; }
 .analyzed-product > strong { color: #3a5545; font-size: 0.75rem; margin-left: auto; white-space: nowrap; }
 .product-copy strong { color: #42584a; font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.product-extra-data { color: #87958d; font-size: 0.64rem; line-height: 1.4; overflow-wrap: anywhere; }
 .result-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
 @media (max-width: 850px) { .analysis-layout { grid-template-columns: 1fr; } .analysis-aside { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .upload-panel { padding: 0.9rem; } .drop-zone { min-height: 280px; } .analysis-aside, .result-summary { grid-template-columns: 1fr; } }

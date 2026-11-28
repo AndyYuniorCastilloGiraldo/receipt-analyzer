@@ -10,12 +10,9 @@
 .receipt-facts { display: grid; gap: 0.9rem; margin: 1rem 0 0; }
 .receipt-facts > div { display: flex; justify-content: space-between; gap: 1rem; }
 .receipt-facts dd { color: #405649; font-size: 0.75rem; margin: 0; text-align: right; }
-.receipt-breakdown, .receipt-additional-data { border-top: 1px solid #edf1ed; display: grid; gap: 0.65rem; margin: 1rem 0 0; padding-top: 0.9rem; }
+.receipt-breakdown { border-top: 1px solid #edf1ed; display: grid; gap: 0.65rem; margin: 1rem 0 0; padding-top: 0.9rem; }
 .receipt-breakdown > div { align-items: center; color: #728078; display: flex; font-size: 0.72rem; justify-content: space-between; gap: 0.75rem; }
 .receipt-breakdown strong { color: #405649; font-size: 0.74rem; }
-.receipt-additional-data > div { display: grid; gap: 0.2rem; }
-.receipt-additional-data dt { color: #89958e; font-size: 0.66rem; }
-.receipt-additional-data dd { color: #405649; font-size: 0.73rem; margin: 0; overflow-wrap: anywhere; }
 .panel-heading { margin-bottom: 1rem; }
 .panel-heading h2 { color: #284735; font-size: 0.95rem; margin: 0; }
 .panel-heading p { color: #8a9690; font-size: 0.72rem; margin: 0.35rem 0 0; }
@@ -24,7 +21,6 @@
 .product-name { display: grid; gap: 0.25rem; min-width: 0; }
 .product-name strong { color: #42584a; font-size: 0.77rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .product-name small { color: #909c95; font-size: 0.66rem; }
-.product-extras { color: #87958d; font-size: 0.64rem; line-height: 1.4; overflow-wrap: anywhere; }
 .product-subtotal { color: #375341; font-size: 0.75rem; margin-left: auto; white-space: nowrap; }
 .detail-total { align-items: center; border-top: 1px solid #dfe8e0; color: #4d6154; display: flex; font-size: 0.8rem; justify-content: space-between; margin-top: 0.5rem; padding-top: 1rem; }
 .detail-total strong { color: #214734; font-size: 1rem; }

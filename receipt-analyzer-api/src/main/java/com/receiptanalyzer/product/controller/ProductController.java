@@ -32,7 +32,10 @@ public class ProductController {
     }
 
     @GetMapping
-    @Operation(summary = "List products from a receipt owned by the authenticated user")
+    @Operation(
+            summary = "List products from a receipt owned by the authenticated user",
+            description = "Includes optional unit, discount, tax, category and commercial fields. "
+                    + "Sensitive payment and customer data is not persisted or returned.")
     public ApiResponse<List<ProductResponse>> findAllForReceipt(
             Authentication authentication,
             @PathVariable @Positive Long receiptId) {

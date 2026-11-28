@@ -7,7 +7,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
@@ -83,6 +85,60 @@ class ReceiptServicePersistenceTest {
 
         assertEquals(receiptCountBefore, receiptRepository.count());
         assertEquals(productCountBefore, productRepository.count());
+    }
+
+    @Test
+    void persistsOptionalCommercialFieldsAndFiltersSensitiveData() {
+        String ownerEmail = uniqueEmail("metadata");
+        createUser(ownerEmail);
+        var request = new CreateReceiptWithProductsRequest(
+                "Market",
+                LocalDate.of(2026, 1, 15),
+                new BigDecimal("12.50"),
+                "PEN",
+                List.of(new CreateReceiptProductRequest(
+                        "Manzana",
+                        new BigDecimal("2"),
+                        new BigDecimal("5.30"),
+                        new BigDecimal("10.60"),
+                        "kg",
+                        new BigDecimal("0.01"),
+                        new BigDecimal("1.91"),
+                        "Frutas",
+                        Map.of(
+                                "brand", "Local",
+                                "customerName", "Nombre innecesario",
+                                "cardNumber", "4111111111111111"))),
+                "20123456789",
+                "Av. Comercio 123",
+                LocalTime.of(14, 32, 10),
+                "F001-123",
+                "Factura",
+                new BigDecimal("10.59"),
+                new BigDecimal("1.91"),
+                BigDecimal.ZERO,
+                BigDecimal.ZERO,
+                "Visa 4111111111111111",
+                "Customer email buyer@example.test",
+                Map.of(
+                        "terminal", "Caja 04",
+                        "customerEmail", "buyer@example.test",
+                        "accountNumber", "1234567890123456"));
+
+        var result = receiptService.createWithProducts(ownerEmail, request);
+
+        assertEquals("20123456789", result.receipt().merchantTaxId());
+        assertEquals("Av. Comercio 123", result.receipt().merchantAddress());
+        assertEquals(LocalTime.of(14, 32, 10), result.receipt().purchaseTime());
+        assertEquals(new BigDecimal("1.91"), result.receipt().taxAmount());
+        assertEquals("Caja 04", result.receipt().additionalData().get("terminal"));
+        assertEquals(1, result.receipt().additionalData().size());
+        assertEquals(null, result.receipt().paymentMethod());
+        assertEquals(null, result.receipt().observations());
+        assertEquals("kg", result.products().getFirst().unit());
+        assertEquals("Frutas", result.products().getFirst().category());
+        assertEquals("Local", result.products().getFirst().additionalData().get("brand"));
+        assertEquals(1, result.products().getFirst().additionalData().size());
     }
 
     private CreateReceiptWithProductsRequest validRequest() {

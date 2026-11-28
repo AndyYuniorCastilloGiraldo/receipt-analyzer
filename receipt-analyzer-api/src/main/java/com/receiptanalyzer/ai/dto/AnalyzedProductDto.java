@@ -19,7 +19,7 @@ public record AnalyzedProductDto(
         @PositiveOrZero @Digits(integer = 10, fraction = 2) BigDecimal discount,
         @PositiveOrZero @Digits(integer = 10, fraction = 2) BigDecimal taxAmount,
         @Size(max = 100) String category,
-        Map<String, String> additionalData) {
+        @Size(max = 50) Map<String, String> additionalData) {
 
     public AnalyzedProductDto(
             String name,
