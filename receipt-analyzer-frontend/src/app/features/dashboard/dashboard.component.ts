@@ -4,11 +4,14 @@ import { RouterLink } from '@angular/router';
 import { ReceiptApiService } from '../../core/services/receipt-api.service';
 import { Receipt, ReceiptHistory, ReceiptStatistics } from '../../shared/models/receipt.model';
 import { httpErrorMessage } from '../../shared/utils/http-error-message';
+import { AppIconComponent } from '../../shared/components/app-icon.component';
+import { RevealDirective } from '../../shared/directives/reveal.directive';
+import { CountUpDirective } from '../../shared/directives/count-up.directive';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, RouterLink],
+  imports: [CurrencyPipe, DatePipe, RouterLink, AppIconComponent, RevealDirective, CountUpDirective],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss'
 })

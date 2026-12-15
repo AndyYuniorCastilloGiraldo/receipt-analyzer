@@ -1,13 +1,13 @@
-<section class="page-heading">
+<section class="page-heading" appReveal>
   <div>
     <span class="eyebrow">TUS COMPRAS</span>
     <h1>Historial de recibos</h1>
     <p>Busca, filtra y revisa los recibos asociados a tu cuenta.</p>
   </div>
-  <a class="button button-primary" routerLink="/receipts/analyze"><span aria-hidden="true">＋</span> Analizar recibo</a>
+  <a class="ui-button ui-button--primary" routerLink="/receipts/analyze"><app-icon name="sparkles" /> Analizar recibo</a>
 </section>
 
-<section class="panel filters-panel" aria-label="Filtros de recibos">
+<section class="ui-card filters-panel" aria-label="Filtros de recibos" appReveal>
   <label class="filter-field store-filter">
     <span>Tienda</span>
     <input type="search" [(ngModel)]="storeName" (keyup.enter)="applyFilters()" placeholder="Buscar tienda" />
@@ -21,21 +21,33 @@
       <option value="ASC">Más antiguos</option>
     </select>
   </label>
-  <button class="button button-secondary apply-button" type="button" (click)="applyFilters()" [disabled]="loading">Aplicar filtros</button>
+  <button class="ui-button ui-button--secondary apply-button" type="button" (click)="applyFilters()" [disabled]="loading">Aplicar filtros</button>
 </section>
 
-@if (errorMessage) { <div class="notice notice-error" role="alert">{{ errorMessage }}</div> }
+@if (errorMessage) {
+  <div class="ui-notice ui-notice-error retry-notice" role="alert">
+    <app-icon name="alert" /><span>{{ errorMessage }}</span>
+    <button class="ui-button ui-button--secondary ui-button--sm" type="button" (click)="load()" [disabled]="loading">Reintentar</button>
+  </div>
+}
 
-<section class="panel history-panel">
+<section class="ui-card history-panel">
   @if (loading) {
-    <div class="loading-state"><span class="spinner"></span> Cargando tus recibos…</div>
+    <div class="history-skeleton" role="status" aria-label="Cargando tus recibos">
+      @for (row of [1, 2, 3, 4]; track row) {
+        <div class="history-skeleton-row" aria-hidden="true">
+          <span class="skeleton skeleton-store"></span><span class="skeleton skeleton-date"></span>
+          <span class="skeleton skeleton-total"></span><span class="skeleton skeleton-action"></span>
+        </div>
+      }
+    </div>
   } @else if (history?.content?.length) {
     <div class="table-wrap">
       <table>
         <thead><tr><th>Tienda</th><th>Fecha de compra</th><th>Moneda</th><th class="amount-column">Total</th><th></th></tr></thead>
         <tbody>
           @for (receipt of history?.content; track receipt.id) {
-            <tr>
+            <tr appReveal>
               <td>
                 <span class="table-store"><span class="store-avatar">{{ receipt.storeName.charAt(0).toUpperCase() }}</span><strong>{{ receipt.storeName }}</strong></span>
                 @if (receipt.merchantTaxId) { <small class="history-subline">RUC {{ receipt.merchantTaxId }}</small> }
@@ -46,28 +58,47 @@
                 @for (entry of additionalDataEntries(receipt.additionalData); track entry[0]) { <small class="history-subline">{{ entry[0] }}: {{ entry[1] }}</small> }
               </td>
               <td>{{ receipt.purchaseDate | date: 'mediumDate' }}@if (receipt.purchaseTime) { <small class="history-subline">{{ receipt.purchaseTime }}</small> }</td>
-              <td><span class="currency-badge">{{ receipt.currency }}</span></td>
+              <td><span class="currency-badge ui-chip">{{ receipt.currency }}</span></td>
               <td class="amount-column amount">{{ receipt.total | currency: receipt.currency : 'symbol' : '1.2-2' }}
                 @if (receipt.subtotal != null) { <small class="history-subline">Subtotal {{ receipt.subtotal | currency: receipt.currency : 'symbol' : '1.2-2' }}</small> }
                 @if (receipt.taxAmount != null) { <small class="history-subline">IGV/impuestos {{ receipt.taxAmount | currency: receipt.currency : 'symbol' : '1.2-2' }}</small> }
                 @if (receipt.discounts != null) { <small class="history-subline">Descuentos {{ receipt.discounts | currency: receipt.currency : 'symbol' : '1.2-2' }}</small> }
                 @if (receipt.tip != null) { <small class="history-subline">Propina {{ receipt.tip | currency: receipt.currency : 'symbol' : '1.2-2' }}</small> }
               </td>
-              <td><a class="row-link" [routerLink]="['/receipts', receipt.id]" [attr.aria-label]="'Ver recibo de ' + receipt.storeName">Ver detalle →</a></td>
+              <td><a class="row-link" [routerLink]="['/receipts', receipt.id]" [attr.aria-label]="'Ver recibo de ' + receipt.storeName">Ver detalle <app-icon name="arrow-right" /></a></td>
             </tr>
           }
         </tbody>
       </table>
     </div>
+    <div class="receipt-cards">
+      @for (receipt of history?.content; track receipt.id) {
+        <article class="receipt-mobile-card" appReveal>
+          <div class="mobile-receipt-heading">
+            <span class="table-store"><span class="store-avatar">{{ receipt.storeName.charAt(0).toUpperCase() }}</span><strong>{{ receipt.storeName }}</strong></span>
+            <span class="currency-badge ui-chip">{{ receipt.currency }}</span>
+          </div>
+          <div class="mobile-receipt-facts">
+            <span>{{ receipt.purchaseDate | date: 'mediumDate' }}@if (receipt.purchaseTime) { · {{ receipt.purchaseTime }}}</span>
+            @if (receipt.receiptNumber || receipt.receiptType) { <span>{{ receipt.receiptType }}@if (receipt.receiptNumber) { · {{ receipt.receiptNumber }}}</span> }
+          </div>
+          <div class="mobile-receipt-total">
+            <span>Total</span>
+            <strong>{{ receipt.total | currency: receipt.currency : 'symbol' : '1.2-2' }}</strong>
+          </div>
+          <a class="row-link" [routerLink]="['/receipts', receipt.id]" [attr.aria-label]="'Ver recibo de ' + receipt.storeName">Ver detalle <app-icon name="arrow-right" /></a>
+        </article>
+      }
+    </div>
     <div class="pagination">
       <span>{{ history?.totalElements }} recibos · página {{ (history?.page ?? 0) + 1 }} de {{ history?.totalPages || 1 }}</span>
       <div>
-        <button type="button" class="page-button" (click)="changePage(page - 1)" [disabled]="history?.first || loading">← Anterior</button>
-        <button type="button" class="page-button" (click)="changePage(page + 1)" [disabled]="history?.last || loading">Siguiente →</button>
+        <button type="button" class="ui-button ui-button--secondary ui-button--sm page-button" (click)="changePage(page - 1)" [disabled]="history?.first || loading"><app-icon name="arrow-left" /> Anterior</button>
+        <button type="button" class="ui-button ui-button--secondary ui-button--sm page-button" (click)="changePage(page + 1)" [disabled]="history?.last || loading">Siguiente <app-icon name="arrow-right" /></button>
       </div>
     </div>
   } @else if (history) {
-    <div class="empty-state"><span class="empty-icon">▤</span><strong>No encontramos recibos</strong><span>Prueba cambiando los filtros o analiza una nueva compra.</span><a class="button button-primary" routerLink="/receipts/analyze">Analizar un recibo</a></div>
+    <div class="empty-state"><span class="empty-icon"><app-icon name="receipt" /></span><strong>No encontramos recibos</strong><span>Prueba cambiando los filtros o analiza una nueva compra.</span><a class="ui-button ui-button--primary" routerLink="/receipts/analyze">Analizar un recibo</a></div>
   } @else if (!errorMessage) {
     <div class="loading-state"><span class="spinner"></span> Cargando tus recibos…</div>
   }

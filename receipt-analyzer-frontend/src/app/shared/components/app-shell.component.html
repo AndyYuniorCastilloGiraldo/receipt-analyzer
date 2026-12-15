@@ -1,33 +1,38 @@
 <div class="workspace">
-  <aside class="sidebar">
-    <a class="brand" routerLink="/dashboard" aria-label="Receipt Analyzer, inicio">
-      <span class="brand-mark">R</span>
-      <span>Receipt<span class="brand-light">ly</span></span>
+  <aside class="sidebar" aria-label="Navegación de Receiptly">
+    <a class="brand" routerLink="/dashboard" aria-label="Receiptly, inicio">
+      <svg class="brand-mark" aria-hidden="true" fill="none" viewBox="0 0 36 36">
+        <path d="M9 5.5h18v25l-4.5-2.8-4.5 2.8-4.5-2.8L9 30.5v-25Z" stroke="currentColor" stroke-linejoin="round" stroke-width="2" />
+        <path d="M13.5 13h9M13.5 18h9" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" />
+        <circle cx="23.5" cy="24" r="2" fill="var(--primary)" />
+      </svg>
+      <span>Receipt<span class="brand-dot">·</span>ly</span>
     </a>
 
-    <div class="nav-caption">MENÚ PRINCIPAL</div>
+    <div class="nav-caption">TU ESPACIO</div>
     <nav class="side-nav" aria-label="Navegación principal">
-      <a aria-label="Resumen" routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
-        <span class="nav-icon">⌂</span><span>Resumen</span>
+      <span class="mobile-nav-indicator" [style.transform]="'translateX(' + activeMobileIndex * 100 + '%)'" aria-hidden="true"></span>
+      <a aria-label="Resumen" routerLink="/dashboard" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: true }">
+        <span class="nav-icon"><app-icon name="home" /></span><span>Resumen</span>
       </a>
-      <a aria-label="Recibos" routerLink="/receipts" routerLinkActive="active">
-        <span class="nav-icon">▤</span><span>Recibos</span>
+      <a aria-label="Recibos" routerLink="/receipts" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <span class="nav-icon"><app-icon name="receipt" /></span><span>Recibos</span>
       </a>
-      <a aria-label="Productos" routerLink="/products" routerLinkActive="active">
-        <span class="nav-icon">◈</span><span>Productos</span>
+      <a aria-label="Productos" routerLink="/products" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <span class="nav-icon"><app-icon name="box" /></span><span>Productos</span>
       </a>
-      <a aria-label="Estadísticas" routerLink="/statistics" routerLinkActive="active">
-        <span class="nav-icon">▥</span><span>Estadísticas</span>
+      <a aria-label="Estadísticas" routerLink="/statistics" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <span class="nav-icon"><app-icon name="chart" /></span><span>Estadísticas</span>
       </a>
     </nav>
 
     <div class="sidebar-bottom">
       <div class="nav-caption">CUENTA</div>
-      <a routerLink="/profile" routerLinkActive="active">
-        <span class="nav-icon">◉</span><span>Mi perfil</span>
+      <a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page">
+        <span class="nav-icon"><app-icon name="user" /></span><span>Mi perfil</span>
       </a>
-      <button type="button" class="logout-button" (click)="logout()">
-        <span class="nav-icon">↪</span><span>Cerrar sesión</span>
+      <button type="button" class="ui-button ui-button--ghost logout-button" (click)="logout()">
+        <span class="nav-icon"><app-icon name="logout" /></span><span>Cerrar sesión</span>
       </button>
       <div class="user-summary">
         <div class="avatar">{{ profile?.fullName?.charAt(0)?.toUpperCase() ?? 'U' }}</div>
@@ -40,18 +45,22 @@
   </aside>
 
   <div class="main-column">
-    <header class="topbar">
-      <div>
-        <span class="topbar-kicker">AI RECEIPT ANALYZER</span>
-        <p>Tu espacio para entender mejor tus gastos.</p>
+    <header class="topbar" [class.is-scrolled]="scrolled">
+      <div class="topbar-title">
+        <span class="topbar-kicker">RECEIPTLY</span>
+        <h2>{{ sectionTitle }}</h2>
+        <p>{{ sectionSubtitle }}</p>
       </div>
-      <a class="topbar-account" routerLink="/profile" aria-label="Abrir perfil">
-        <span class="avatar avatar-small">{{ profile?.fullName?.charAt(0)?.toUpperCase() ?? 'U' }}</span>
-      </a>
+      <div class="topbar-actions">
+        <app-theme-toggle />
+        <a class="topbar-account" routerLink="/profile" aria-label="Abrir perfil">
+          <span class="avatar avatar-small">{{ profile?.fullName?.charAt(0)?.toUpperCase() ?? 'U' }}</span>
+        </a>
+      </div>
     </header>
     <main class="page-content">
       <router-outlet />
     </main>
-    <footer class="app-footer">Tus recibos, organizados con inteligencia.</footer>
+    <footer class="app-footer">Tus compras, claras y a la mano.</footer>
   </div>
 </div>

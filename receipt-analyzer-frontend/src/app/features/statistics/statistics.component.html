@@ -1,4 +1,4 @@
-<section class="page-heading">
+<section class="page-heading" appReveal>
   <div>
     <span class="eyebrow">TUS DATOS, CON CONTEXTO</span>
     <h1>Estadísticas</h1>
@@ -6,28 +6,30 @@
   </div>
 </section>
 
-<section class="panel period-panel">
+<section class="ui-card period-panel" appReveal>
   <div><strong>Período</strong><span>Las fechas son inclusivas</span></div>
   <label><span>Desde</span><input type="date" [(ngModel)]="fromDate" /></label>
   <label><span>Hasta</span><input type="date" [(ngModel)]="toDate" /></label>
-  <button type="button" class="button button-secondary" (click)="load()" [disabled]="loading">Actualizar</button>
+  <button type="button" class="ui-button ui-button--secondary" (click)="load()" [disabled]="loading">Actualizar</button>
 </section>
 
-@if (errorMessage) { <div class="notice notice-error" role="alert">{{ errorMessage }}</div> }
+@if (errorMessage) {
+  <div class="ui-notice ui-notice-error retry-notice" role="alert"><app-icon name="alert" /><span>{{ errorMessage }}</span><button class="ui-button ui-button--secondary ui-button--sm" type="button" (click)="retry()" [disabled]="loading">Reintentar</button></div>
+}
 
 @if (loading) {
-  <div class="panel loading-state"><span class="spinner"></span> Cargando tus estadísticas…</div>
+  <div class="ui-card loading-state"><span class="spinner"></span> Cargando tus estadísticas…</div>
 } @else if (statistics) {
-  <section class="currency-grid">
+  <section class="currency-grid" appReveal>
     @for (currency of statistics.expensesByCurrency; track currency.currency) {
-      <article class="panel currency-card"><span class="currency-mark">{{ currency.currency }}</span><div><span>Gasto total</span><strong>{{ currency.total | currency: currency.currency : 'symbol' : '1.2-2' }}</strong><small>{{ currency.receiptCount }} recibos</small></div></article>
+      <article class="ui-card currency-card"><span class="currency-mark">{{ currency.currency }}</span><div><span>Gasto total</span><strong>{{ currency.total | currency: currency.currency : 'symbol' : '1.2-2' }}</strong><small>{{ currency.receiptCount }} recibos</small></div></article>
     } @empty {
-      <article class="panel no-currency"><strong>Sin gastos para este período</strong><span>Prueba otro rango o analiza un nuevo recibo.</span></article>
+      <article class="ui-card no-currency"><strong>Sin gastos para este período</strong><span>Prueba otro rango o analiza un nuevo recibo.</span></article>
     }
   </section>
 
   @if (statistics.expensesComponentsByCurrency?.length) {
-    <section class="panel expense-components">
+    <section class="ui-card expense-components">
       <div class="panel-heading"><div><h2>Desglose de gastos disponible</h2><p>Solo incluye importes presentes en los recibos del período.</p></div></div>
       <div class="component-grid">
         @for (row of statistics.expensesComponentsByCurrency; track row.currency) {
@@ -43,32 +45,46 @@
     </section>
   }
 
-  <section class="statistics-grid">
-    <article class="panel data-panel">
-      <div class="panel-heading"><div><h2>Gastos por mes</h2><p>Comparación relativa dentro de cada moneda</p></div><span class="chart-icon">▥</span></div>
-      @if (statistics.expensesByMonth.length) {
-        <div class="bar-list">
+  <section class="ui-card statistics-charts" appReveal>
+    <div class="panel-heading"><div><h2>Cómo se distribuyen tus gastos</h2><p>Comparación relativa dentro de cada moneda</p></div></div>
+    <div class="segmented-tabs chart-tabs" role="tablist" aria-label="Gráfico de gastos">
+      <span class="segmented-indicator" [style.transform]="'translateX(' + activeChartIndex * 100 + '%)'" aria-hidden="true"></span>
+      <button type="button" role="tab" data-tab="month" id="chart-tab-month" aria-controls="chart-panel-month" [attr.aria-selected]="activeChartTab === 'month'" [attr.tabindex]="activeChartTab === 'month' ? 0 : -1" [class.active]="activeChartTab === 'month'" (click)="activeChartTab = 'month'" (keydown)="onChartTabKeydown($event, 'month')">Por mes</button>
+      <button type="button" role="tab" data-tab="store" id="chart-tab-store" aria-controls="chart-panel-store" [attr.aria-selected]="activeChartTab === 'store'" [attr.tabindex]="activeChartTab === 'store' ? 0 : -1" [class.active]="activeChartTab === 'store'" (click)="activeChartTab = 'store'" (keydown)="onChartTabKeydown($event, 'store')">Por tienda</button>
+      <button type="button" role="tab" data-tab="category" id="chart-tab-category" aria-controls="chart-panel-category" [attr.aria-selected]="activeChartTab === 'category'" [attr.tabindex]="activeChartTab === 'category' ? 0 : -1" [class.active]="activeChartTab === 'category'" (click)="activeChartTab = 'category'" (keydown)="onChartTabKeydown($event, 'category')">Categorías</button>
+    </div>
+    <p class="chart-legend"><span aria-hidden="true"></span>
+      {{ activeChartTab === 'month' ? 'Gasto registrado por mes' : activeChartTab === 'store' ? 'Gasto registrado por tienda' : 'Unidades registradas por categoría' }}
+    </p>
+    @if (activeChartTab === 'month') {
+      <div class="bar-list chart-panel" id="chart-panel-month" role="tabpanel" aria-labelledby="chart-tab-month" tabindex="0" appReveal>
+        @if (statistics.expensesByMonth.length) {
           @for (row of statistics.expensesByMonth; track row.month + row.currency) {
-            <div class="bar-item"><div class="bar-label"><span>{{ row.month }} <i>{{ row.currency }}</i></span><strong>{{ row.total | currency: row.currency : 'symbol' : '1.2-2' }}</strong></div><div class="bar-track"><span class="bar-fill" [style.width.%]="monthlyWidth(row.total, row.currency)"></span></div><small>{{ row.receiptCount }} recibos</small></div>
+            <div class="bar-item" appReveal><div class="bar-label"><span>{{ row.month }} <i>{{ row.currency }}</i></span><strong>{{ row.total | currency: row.currency : 'symbol' : '1.2-2' }}</strong></div><div class="bar-track" role="meter" [attr.aria-label]="row.month + ', ' + row.currency" aria-valuemin="0" [attr.aria-valuemax]="100" [attr.aria-valuenow]="monthlyWidth(row.total, row.currency)"><span class="bar-fill" [style.--bar-width]="monthlyWidth(row.total, row.currency) + '%'"></span></div><small>{{ row.receiptCount }} recibos</small></div>
           }
-        </div>
-      } @else { <div class="inline-empty">No hay gastos mensuales para el período.</div> }
-    </article>
-
-    <article class="panel data-panel">
-      <div class="panel-heading"><div><h2>Gastos por tienda</h2><p>Tiendas con recibos en el período</p></div><span class="chart-icon store-chart">⌂</span></div>
-      @if (statistics.expensesByStore.length) {
-        <div class="bar-list">
+        } @else { <div class="inline-empty">No hay gastos mensuales para el período.</div> }
+      </div>
+    } @else if (activeChartTab === 'store') {
+      <div class="bar-list chart-panel" id="chart-panel-store" role="tabpanel" aria-labelledby="chart-tab-store" tabindex="0" appReveal>
+        @if (statistics.expensesByStore.length) {
           @for (row of statistics.expensesByStore; track row.storeName + row.currency) {
-            <div class="bar-item"><div class="bar-label"><span class="store-name">{{ row.storeName }} <i>{{ row.currency }}</i></span><strong>{{ row.total | currency: row.currency : 'symbol' : '1.2-2' }}</strong></div><div class="bar-track"><span class="bar-fill store-fill" [style.width.%]="storeWidth(row.total, row.currency)"></span></div><small>{{ row.receiptCount }} recibos</small></div>
+            <div class="bar-item" appReveal><div class="bar-label"><span class="store-name">{{ row.storeName }} <i>{{ row.currency }}</i></span><strong>{{ row.total | currency: row.currency : 'symbol' : '1.2-2' }}</strong></div><div class="bar-track" role="meter" [attr.aria-label]="row.storeName + ', ' + row.currency" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="storeWidth(row.total, row.currency)"><span class="bar-fill" [style.--bar-width]="storeWidth(row.total, row.currency) + '%'"></span></div><small>{{ row.receiptCount }} recibos</small></div>
           }
-        </div>
-      } @else { <div class="inline-empty">No hay tiendas para este período.</div> }
-    </article>
+        } @else { <div class="inline-empty">No hay tiendas para este período.</div> }
+      </div>
+    } @else {
+      <div class="bar-list chart-panel" id="chart-panel-category" role="tabpanel" aria-labelledby="chart-tab-category" tabindex="0" appReveal>
+        @if (categoryEntries.length) {
+          @for (entry of categoryEntries; track entry.category) {
+            <div class="bar-item" appReveal><div class="bar-label"><span>{{ entry.category }}</span><strong>{{ entry.totalQuantity }} unidades</strong></div><div class="bar-track" role="meter" [attr.aria-label]="entry.category + ': ' + entry.totalQuantity + ' unidades'" aria-valuemin="0" [attr.aria-valuemax]="maxCategoryQuantity" [attr.aria-valuenow]="entry.totalQuantity"><span class="bar-fill" [style.--bar-width]="categoryWidth(entry.totalQuantity) + '%'"></span></div><small>{{ entry.productCount }} productos</small></div>
+          }
+        } @else { <div class="inline-empty">No hay productos clasificados por categoría para este período.</div> }
+      </div>
+    }
   </section>
 
-  <section class="panel top-products">
-    <div class="panel-heading"><div><h2>Productos más comprados</h2><p>Según la cantidad acumulada en tus recibos</p></div><span class="chart-icon product-chart">◈</span></div>
+  <section class="ui-card top-products" appReveal>
+    <div class="panel-heading"><div><h2>Productos más comprados</h2><p>Según la cantidad acumulada en tus recibos</p></div><span class="chart-icon product-chart"><app-icon name="box" /></span></div>
     @if (statistics.mostPurchasedProducts.length) {
       <div class="top-product-list">
         @for (product of statistics.mostPurchasedProducts; track product.name) {
@@ -78,20 +94,6 @@
     } @else { <div class="inline-empty">Aún no hay productos suficientes para un resumen.</div> }
   </section>
 
-  @if (statistics.productsByCategory?.length) {
-    <section class="panel top-products category-panel">
-      <div class="panel-heading"><div><h2>Productos por categoría</h2><p>Clasificación extraída de los productos guardados.</p></div><span class="chart-icon product-chart">◈</span></div>
-      <div class="category-list">
-        @for (entry of statistics.productsByCategory; track entry.category) {
-          <div class="bar-item">
-            <div class="bar-label"><span>{{ entry.category }}</span><strong>{{ entry.totalQuantity }} unidades</strong></div>
-            <div class="bar-track"><span class="bar-fill category-fill" [style.width.%]="categoryWidth(entry.totalQuantity)"></span></div>
-            <small>{{ entry.productCount }} productos</small>
-          </div>
-        }
-      </div>
-    </section>
-  }
 } @else {
-  <div class="panel inline-empty">No se recibió información estadística.</div>
+  <div class="ui-card inline-empty">No se recibió información estadística.</div>
 }

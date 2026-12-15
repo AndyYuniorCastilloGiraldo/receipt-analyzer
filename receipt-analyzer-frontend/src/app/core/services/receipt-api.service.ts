@@ -86,7 +86,9 @@ export class ReceiptApiService {
         throw new Error('No se pudo preparar la imagen para el análisis.');
       }
 
-      context.fillStyle = '#fff';
+      context.fillStyle = getComputedStyle(document.documentElement)
+        .getPropertyValue('--receipt-paper')
+        .trim() || 'white';
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
 

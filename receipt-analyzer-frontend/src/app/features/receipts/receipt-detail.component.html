@@ -1,17 +1,26 @@
-<section class="page-heading">
+<section class="page-heading" appReveal>
   <div>
     <span class="eyebrow">DETALLE DE COMPRA</span>
     <h1>{{ receipt?.storeName ?? 'Recibo' }}</h1>
     <p>Revisa los datos y productos asociados a este recibo.</p>
   </div>
-  <a class="button button-secondary" routerLink="/receipts">← Historial</a>
+  <a class="ui-button ui-button--secondary" routerLink="/receipts"><app-icon name="arrow-left" /> Historial</a>
 </section>
 
-@if (errorMessage) { <div class="notice notice-error" role="alert">{{ errorMessage }}</div> }
-@if (loading) { <div class="panel loading-state"><span class="spinner"></span> Cargando detalle…</div> }
+@if (errorMessage) {
+  <div class="ui-notice ui-notice-error retry-notice" role="alert"><app-icon name="alert" /><span>{{ errorMessage }}</span>
+    @if (receiptId) { <button class="ui-button ui-button--secondary ui-button--sm" type="button" (click)="retry()">Reintentar</button> }
+  </div>
+}
+@if (loading) {
+  <div class="detail-grid detail-skeleton" role="status" aria-label="Cargando detalle del recibo">
+    <article class="ui-card"><span class="skeleton skeleton-title"></span><span class="skeleton skeleton-value"></span><span class="skeleton skeleton-lines"></span></article>
+    <article class="ui-card"><span class="skeleton skeleton-title"></span><span class="skeleton skeleton-product"></span><span class="skeleton skeleton-product"></span><span class="skeleton skeleton-product"></span></article>
+  </div>
+}
 @else if (receipt) {
-  <section class="detail-grid">
-    <article class="panel receipt-overview">
+  <section class="detail-grid" appReveal>
+    <article class="ui-card receipt-overview" appReveal>
       <div class="overview-title"><span class="store-avatar">{{ receipt.storeName.charAt(0).toUpperCase() }}</span><div><span>RECIBO #{{ receipt.id }}</span><h2>{{ receipt.storeName }}</h2></div></div>
       <div class="overview-total"><span>Total de compra</span><strong>{{ receipt.total | currency: receipt.currency : 'symbol' : '1.2-2' }}</strong></div>
       <dl class="receipt-facts">
@@ -43,12 +52,13 @@
       }
     </article>
 
-    <article class="panel products-panel">
+    <article class="ui-card products-panel">
       <div class="panel-heading"><div><h2>Productos</h2><p>{{ products.length }} productos asociados a este recibo</p></div></div>
       @if (products.length) {
         <div class="product-list">
           @for (product of products; track product.id) {
-            <div class="product-row"><span class="product-symbol">◈</span><span class="product-name"><strong>{{ product.name }}</strong><small>Cantidad: {{ product.quantity }}{{ product.unit ? ' ' + product.unit : '' }} · Unitario: {{ product.unitPrice | currency: receipt.currency : 'symbol' : '1.2-2' }}@if (product.category) { · {{ product.category }}}</small>
+            <div class="product-row" appReveal><span class="product-symbol"><app-icon name="box" /></span><span class="product-name"><strong>{{ product.name }}</strong><small>Cantidad: {{ product.quantity }}{{ product.unit ? ' ' + product.unit : '' }} · Unitario: {{ product.unitPrice | currency: receipt.currency : 'symbol' : '1.2-2' }}</small>
+              @if (product.category) { <span class="ui-chip category-chip">{{ product.category }}</span> }
               @if (product.discount != null || product.taxAmount != null || additionalDataEntries(product.additionalData).length) {
                 <span class="product-extras">
                   @if (product.discount != null) { Descuento: {{ product.discount | currency: receipt.currency : 'symbol' : '1.2-2' }} }

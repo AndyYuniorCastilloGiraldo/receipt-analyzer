@@ -1,47 +1,47 @@
-<section class="page-heading">
+<section class="page-heading" appReveal>
   <div>
     <span class="eyebrow">TU RESUMEN</span>
     <h1>Hola, qué bueno verte</h1>
     <p>Un vistazo claro a tus gastos y recibos.</p>
   </div>
-  <a class="button button-primary" routerLink="/receipts/analyze"><span aria-hidden="true">＋</span> Analizar recibo</a>
+  <a class="ui-button ui-button--primary" routerLink="/receipts/analyze"><app-icon name="sparkles" /> Analizar recibo</a>
 </section>
 
 @if (errorMessage) {
-  <div class="notice notice-error" role="alert">{{ errorMessage }}</div>
+  <div class="ui-notice ui-notice-error" role="alert"><app-icon name="alert" />{{ errorMessage }}</div>
 }
 
 <section class="metric-grid" aria-label="Resumen de gastos">
-  <article class="metric-card">
-    <div class="metric-top"><span class="metric-icon mint">◌</span><span class="metric-label">Gasto total</span></div>
+  <article class="metric-card" appReveal>
+    <div class="metric-top"><span class="metric-icon"><app-icon name="chart" /></span><span class="metric-label">Gasto total</span></div>
     @if (loading) { <div class="skeleton skeleton-value"></div> }
     @else if (statistics?.expensesByCurrency?.length) {
       @for (expense of statistics?.expensesByCurrency; track expense.currency) {
-        <div class="metric-value">{{ expense.total | currency: expense.currency : 'symbol' : '1.2-2' }}</div>
+        <div class="metric-value" [appCountUp]="expense.total" [countUpCurrency]="expense.currency"></div>
       }
     } @else { <div class="metric-value">—</div><span class="metric-footnote">Sin recibos todavía</span> }
   </article>
-  <article class="metric-card">
-    <div class="metric-top"><span class="metric-icon lilac">▤</span><span class="metric-label">Recibos analizados</span></div>
+  <article class="metric-card" appReveal>
+    <div class="metric-top"><span class="metric-icon"><app-icon name="receipt" /></span><span class="metric-label">Recibos analizados</span></div>
     @if (loading) { <div class="skeleton skeleton-value"></div> }
-    @else { <div class="metric-value">{{ receiptCount }}</div><span class="metric-footnote">En tu historial</span> }
+    @else { <div class="metric-value" [appCountUp]="receiptCount"></div><span class="metric-footnote">En tu historial</span> }
   </article>
-  <article class="metric-card">
-    <div class="metric-top"><span class="metric-icon peach">⌁</span><span class="metric-label">Promedio por recibo</span></div>
+  <article class="metric-card" appReveal>
+    <div class="metric-top"><span class="metric-icon"><app-icon name="chart" /></span><span class="metric-label">Promedio por recibo</span></div>
     @if (loading) { <div class="skeleton skeleton-value"></div> }
     @else if (averagesByCurrency.length) {
       @for (average of averagesByCurrency; track average.currency) {
-        <div class="metric-value">{{ average.average | currency: average.currency : 'symbol' : '1.2-2' }}</div>
+        <div class="metric-value" [appCountUp]="average.average" [countUpCurrency]="average.currency"></div>
       }
     } @else { <div class="metric-value">—</div><span class="metric-footnote">Aparecerá con tu primer recibo</span> }
   </article>
 </section>
 
 <section class="dashboard-grid">
-  <article class="panel spending-panel">
+  <article class="ui-card spending-panel" appReveal>
     <div class="panel-heading">
       <div><h2>Gastos por mes</h2><p>Totales registrados por moneda</p></div>
-      <a class="text-link" routerLink="/statistics">Ver estadísticas <span aria-hidden="true">→</span></a>
+      <a class="text-link" routerLink="/statistics">Ver estadísticas <app-icon name="arrow-right" /></a>
     </div>
     @if (loading) {
       <div class="skeleton skeleton-chart"></div>
@@ -56,21 +56,21 @@
         }
       </div>
     } @else {
-      <div class="empty-state"><span class="empty-icon">◷</span><strong>Aún no hay gastos para mostrar</strong><span>Analiza un recibo y tus estadísticas aparecerán aquí.</span></div>
+      <div class="empty-state"><span class="empty-icon"><app-icon name="chart" /></span><strong>Aún no hay gastos para mostrar</strong><span>Analiza un recibo y tus estadísticas aparecerán aquí.</span></div>
     }
   </article>
 
-  <article class="panel recent-panel">
+  <article class="ui-card recent-panel" appReveal>
     <div class="panel-heading">
       <div><h2>Recibos recientes</h2><p>Tus últimas compras registradas</p></div>
-      <a class="text-link" routerLink="/receipts">Ver historial <span aria-hidden="true">→</span></a>
+      <a class="text-link" routerLink="/receipts">Ver historial <app-icon name="arrow-right" /></a>
     </div>
     @if (loading) {
       <div class="skeleton skeleton-list"></div>
     } @else if (recentReceipts.length) {
       <div class="receipt-list">
         @for (receipt of recentReceipts; track receipt.id) {
-          <a class="receipt-row" [routerLink]="['/receipts', receipt.id]">
+          <a class="receipt-row" [routerLink]="['/receipts', receipt.id]" appReveal>
             <span class="store-avatar">{{ receipt.storeName.charAt(0).toUpperCase() }}</span>
             <span class="receipt-main"><strong>{{ receipt.storeName }}</strong><small>{{ receipt.purchaseDate | date: 'mediumDate' }}</small></span>
             <strong class="receipt-total">{{ receipt.total | currency: receipt.currency : 'symbol' : '1.2-2' }}</strong>
@@ -78,12 +78,12 @@
         }
       </div>
     } @else {
-      <div class="empty-state"><span class="empty-icon">▤</span><strong>Tu historial está vacío</strong><span>Empieza subiendo una foto de un recibo.</span><a class="text-link" routerLink="/receipts/analyze">Analizar mi primer recibo →</a></div>
+      <div class="empty-state"><span class="empty-icon"><app-icon name="receipt" /></span><strong>Tu historial está vacío</strong><span>Empieza subiendo una foto de un recibo.</span><a class="text-link" routerLink="/receipts/analyze">Analizar mi primer recibo <app-icon name="arrow-right" /></a></div>
     }
   </article>
 </section>
 
 <section class="quick-actions">
-  <a class="quick-card" routerLink="/receipts/analyze"><span class="quick-icon">✳</span><span><strong>Analiza un recibo</strong><small>Gemini lo convierte en datos organizados</small></span><span class="quick-arrow">→</span></a>
-  <a class="quick-card" routerLink="/products"><span class="quick-icon product-icon">◈</span><span><strong>Explora tus productos</strong><small>Consulta los productos por recibo</small></span><span class="quick-arrow">→</span></a>
+  <a class="quick-card" routerLink="/receipts/analyze" appReveal><span class="quick-icon"><app-icon name="sparkles" /></span><span><strong>Analiza un recibo</strong><small>Gemini lo convierte en datos organizados</small></span><app-icon class="quick-arrow" name="arrow-right" /></a>
+  <a class="quick-card" routerLink="/products" appReveal><span class="quick-icon product-icon"><app-icon name="box" /></span><span><strong>Explora tus productos</strong><small>Consulta los productos por recibo</small></span><app-icon class="quick-arrow" name="arrow-right" /></a>
 </section>

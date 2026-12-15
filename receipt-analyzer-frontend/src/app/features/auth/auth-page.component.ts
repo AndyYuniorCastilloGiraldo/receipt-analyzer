@@ -12,6 +12,8 @@ import { Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { AuthService } from '../../core/services/auth.service';
 import { ApiResponse } from '../../shared/models/api-response.model';
+import { ThemeToggleComponent } from '../../shared/components/theme-toggle.component';
+import { AppIconComponent } from '../../shared/components/app-icon.component';
 
 type AuthMode = 'login' | 'register';
 
@@ -39,7 +41,7 @@ const nonBlankValidator: ValidatorFn = (control: AbstractControl): ValidationErr
 @Component({
   selector: 'app-auth-page',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, ThemeToggleComponent, AppIconComponent],
   templateUrl: './auth-page.component.html',
   styleUrl: './auth-page.component.scss'
 })

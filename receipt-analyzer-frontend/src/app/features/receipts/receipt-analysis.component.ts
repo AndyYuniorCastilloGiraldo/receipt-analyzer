@@ -6,6 +6,8 @@ import { TimeoutError } from 'rxjs';
 import { ReceiptApiService } from '../../core/services/receipt-api.service';
 import { ReceiptWithProducts } from '../../shared/models/receipt.model';
 import { httpErrorMessage } from '../../shared/utils/http-error-message';
+import { AppIconComponent } from '../../shared/components/app-icon.component';
+import { RevealDirective } from '../../shared/directives/reveal.directive';
 
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -13,7 +15,7 @@ const ACCEPTED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 @Component({
   selector: 'app-receipt-analysis',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, RouterLink],
+  imports: [CurrencyPipe, DatePipe, RouterLink, AppIconComponent, RevealDirective],
   templateUrl: './receipt-analysis.component.html',
   styleUrl: './receipt-analysis.component.scss'
 })

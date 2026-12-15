@@ -1,31 +1,43 @@
-<section class="page-heading">
+<section class="page-heading" appReveal>
   <div>
     <span class="eyebrow">TU CUENTA</span>
     <h1>Mi perfil</h1>
-    <p>Información asociada a tu cuenta de AI Receipt Analyzer.</p>
+    <p>Datos de acceso y actividad de tu cuenta Receiptly.</p>
   </div>
 </section>
 
-@if (errorMessage) { <div class="notice notice-error" role="alert">{{ errorMessage }}</div> }
+@if (errorMessage) {
+  <div class="ui-notice ui-notice-error profile-error" role="alert">
+    <app-icon name="alert" /><span>{{ errorMessage }}</span>
+    <button class="ui-button ui-button--secondary ui-button--sm" type="button" (click)="loadProfile(true)" [disabled]="loading">Reintentar</button>
+  </div>
+}
 @if (loading) {
-  <div class="panel loading-state"><span class="spinner"></span> Cargando tu perfil…</div>
+  <div class="ui-card profile-skeleton" role="status" aria-label="Cargando tu perfil">
+    <span class="skeleton skeleton-avatar"></span><span class="skeleton skeleton-field"></span><span class="skeleton skeleton-field"></span><span class="skeleton skeleton-field"></span>
+  </div>
 } @else if (profile) {
-  <section class="profile-layout">
-    <article class="panel profile-card">
-      <div class="profile-avatar">{{ profile.fullName.charAt(0).toUpperCase() }}</div>
-      <h2>{{ profile.fullName }}</h2>
-      <p>{{ profile.email }}</p>
-      <span class="account-badge"><span></span> Cuenta activa</span>
-      <div class="profile-divider"></div>
-      <div class="profile-fact"><span>Nombre completo</span><strong>{{ profile.fullName }}</strong></div>
-      <div class="profile-fact"><span>Correo electrónico</span><strong>{{ profile.email }}</strong></div>
-      <div class="profile-fact"><span>Miembro desde</span><strong>{{ profile.createdAt | date: 'longDate' }}</strong></div>
+  <section class="profile-layout" appReveal>
+    <article class="ui-card profile-card">
+      <div class="profile-summary">
+        <div class="profile-avatar">{{ profile.fullName.charAt(0).toUpperCase() }}</div>
+        <div><h2>{{ profile.fullName }}</h2><p>{{ profile.email }}</p></div>
+        <span class="account-badge ui-chip ui-chip--success"><span></span> Cuenta activa</span>
+      </div>
+      <form class="profile-form" aria-label="Información de la cuenta">
+        <label for="profile-name">Nombre completo</label>
+        <input id="profile-name" type="text" [value]="profile.fullName" readonly aria-readonly="true" />
+        <label for="profile-email">Correo electrónico</label>
+        <input id="profile-email" type="email" [value]="profile.email" readonly aria-readonly="true" />
+        <label for="profile-created">Miembro desde</label>
+        <input id="profile-created" type="text" [value]="profile.createdAt | date: 'longDate'" readonly aria-readonly="true" />
+      </form>
+      <div class="profile-actions">
+        <a class="ui-button ui-button--primary" routerLink="/receipts">Ver mis recibos</a>
+        <a class="ui-button ui-button--secondary" routerLink="/receipts/analyze"><app-icon name="sparkles" /> Analizar recibo</a>
+        <button type="button" class="ui-button ui-button--danger logout-button" (click)="logout()"><app-icon name="logout" /> Cerrar sesión</button>
+      </div>
+      <div class="ui-notice ui-notice-success profile-status" role="status"><app-icon name="shield" /><span>Tu cuenta está activa y la sesión está protegida.</span></div>
     </article>
-    <aside class="panel account-actions">
-      <span class="security-icon">⌑</span>
-      <h2>Tu sesión está protegida</h2>
-      <p>Tu acceso se administra con el token de sesión actual. Cierra sesión al terminar de usar este dispositivo.</p>
-      <button type="button" class="button button-danger" (click)="logout()">Cerrar sesión</button>
-    </aside>
   </section>
 }

@@ -5,11 +5,13 @@ import { RouterLink } from '@angular/router';
 import { ReceiptApiService } from '../../core/services/receipt-api.service';
 import { ReceiptHistory } from '../../shared/models/receipt.model';
 import { httpErrorMessage } from '../../shared/utils/http-error-message';
+import { AppIconComponent } from '../../shared/components/app-icon.component';
+import { RevealDirective } from '../../shared/directives/reveal.directive';
 
 @Component({
   selector: 'app-receipt-history',
   standalone: true,
-  imports: [DatePipe, CurrencyPipe, FormsModule, RouterLink],
+  imports: [DatePipe, CurrencyPipe, FormsModule, RouterLink, AppIconComponent, RevealDirective],
   templateUrl: './receipt-history.component.html',
   styleUrl: './receipt-history.component.scss'
 })

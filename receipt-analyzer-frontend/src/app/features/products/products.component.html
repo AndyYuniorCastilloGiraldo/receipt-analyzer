@@ -1,4 +1,4 @@
-<section class="page-heading">
+<section class="page-heading" appReveal>
   <div>
     <span class="eyebrow">TUS ARTÍCULOS</span>
     <h1>Productos</h1>
@@ -6,7 +6,7 @@
   </div>
 </section>
 
-<section class="panel selector-panel">
+<section class="ui-card selector-panel" appReveal>
   <label for="receipt-select">Selecciona un recibo</label>
   @if (loadingReceipts) { <div class="loading-state"><span class="spinner"></span> Cargando recibos…</div> }
   @else if (receipts.length) {
@@ -18,25 +18,40 @@
     </select>
     <span class="selector-hint">Mostrando hasta 100 recibos recientes. Los productos se consultan desde el recibo seleccionado.</span>
   } @else {
-    <div class="empty-state"><strong>Aún no tienes recibos</strong><span>Analiza un recibo para que podamos mostrar sus productos.</span><a class="button button-primary" routerLink="/receipts/analyze">Analizar un recibo</a></div>
+    <div class="empty-state"><strong>Aún no tienes recibos</strong><span>Analiza un recibo para que podamos mostrar sus productos.</span><a class="ui-button ui-button--primary" routerLink="/receipts/analyze">Analizar un recibo</a></div>
   }
 </section>
 
-@if (errorMessage) { <div class="notice notice-error" role="alert">{{ errorMessage }}</div> }
+@if (errorMessage) {
+  <div class="ui-notice ui-notice-error product-error" role="alert">
+    <app-icon name="alert" /><span>{{ errorMessage }}</span>
+    @if (selectedReceiptId) {
+      <button class="ui-button ui-button--secondary ui-button--sm" type="button" (click)="retryProducts()" [disabled]="loadingProducts">Reintentar</button>
+    } @else {
+      <button class="ui-button ui-button--secondary ui-button--sm" type="button" (click)="retryReceipts()" [disabled]="loadingReceipts">Reintentar</button>
+    }
+  </div>
+}
 
 @if (selectedReceipt; as receipt) {
-  <section class="panel products-panel">
+  <section class="ui-card products-panel" appReveal>
     <div class="panel-heading">
       <div><span class="eyebrow">RECIBO #{{ receipt.id }}</span><h2>{{ receipt.storeName }}</h2><p>{{ receipt.purchaseDate | date: 'longDate' }}@if (receipt.merchantTaxId) { · RUC {{ receipt.merchantTaxId }}}</p></div>
-      <a class="text-link" [routerLink]="['/receipts', receipt.id]">Ver recibo →</a>
+      <a class="text-link" [routerLink]="['/receipts', receipt.id]">Ver recibo <app-icon name="arrow-right" /></a>
+    </div>
+    <div class="segmented-tabs" role="tablist" aria-label="Vista de productos">
+      <span class="segmented-indicator" [style.transform]="activeTab === 'products' ? 'translateX(0)' : 'translateX(100%)'" aria-hidden="true"></span>
+      <button type="button" role="tab" data-tab="products" id="products-tab-items" aria-controls="products-panel-items" [attr.aria-selected]="activeTab === 'products'" [attr.tabindex]="activeTab === 'products' ? 0 : -1" [class.active]="activeTab === 'products'" (click)="activeTab = 'products'" (keydown)="onTabKeydown($event, 'products')">Productos</button>
+      <button type="button" role="tab" data-tab="categories" id="products-tab-categories" aria-controls="products-panel-categories" [attr.aria-selected]="activeTab === 'categories'" [attr.tabindex]="activeTab === 'categories' ? 0 : -1" [class.active]="activeTab === 'categories'" (click)="activeTab = 'categories'" (keydown)="onTabKeydown($event, 'categories')">Categorías</button>
     </div>
     @if (loadingProducts) { <div class="loading-state"><span class="spinner"></span> Cargando productos…</div> }
-    @else if (products.length) {
+    @else if (activeTab === 'products' && products.length) {
+      <div id="products-panel-items" role="tabpanel" aria-labelledby="products-tab-items" tabindex="0">
       <div class="product-list">
         <div class="product-header"><span>PRODUCTO</span><span>CANTIDAD</span><span>PRECIO UNITARIO</span><span>SUBTOTAL</span></div>
         @for (product of products; track product.id) {
-          <div class="product-row">
-            <span class="product-name"><span class="product-symbol">◈</span><span class="product-copy"><strong>{{ product.name }}</strong>
+          <div class="product-row" appReveal>
+            <span class="product-name"><span class="product-symbol"><app-icon name="box" /></span><span class="product-copy"><strong>{{ product.name }}</strong>
               @if (product.category) { <small>{{ product.category }}</small> }
               @if (product.discount != null || product.taxAmount != null || additionalDataEntries(product.additionalData).length) {
                 <small class="product-extras">
@@ -53,6 +68,17 @@
         }
       </div>
       <div class="product-total"><span>Total del recibo</span><strong>{{ receipt.total | currency: receipt.currency : 'symbol' : '1.2-2' }}</strong></div>
+      </div>
+    } @else if (activeTab === 'categories' && products.length) {
+      <div id="products-panel-categories" class="category-chart" role="tabpanel" aria-labelledby="products-tab-categories" tabindex="0" appReveal>
+        <p class="chart-legend"><span aria-hidden="true"></span> Unidades registradas por categoría</p>
+        @for (category of categoryBreakdown; track category.name) {
+          <div class="category-bar-row" appReveal>
+            <div class="category-bar-label"><strong>{{ category.name }}</strong><span>{{ category.quantity }} unidades · {{ category.products }} productos</span></div>
+            <div class="bar-track" role="meter" [attr.aria-label]="category.name + ': ' + category.quantity + ' unidades'" aria-valuemin="0" [attr.aria-valuemax]="categoryBreakdown[0]?.quantity ?? 0" [attr.aria-valuenow]="category.quantity"><span class="bar-fill" [style.--bar-width]="categoryWidth(category.quantity) + '%'"></span></div>
+          </div>
+        }
+      </div>
     } @else {
       <div class="empty-state"><strong>Este recibo no tiene productos disponibles</strong><span>El backend no devolvió productos asociados para esta compra.</span></div>
     }

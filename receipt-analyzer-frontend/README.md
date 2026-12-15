@@ -44,6 +44,10 @@ To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use th
 ng test
 ```
 
+## Cambiar los colores de Receiptly
+
+Edita las variables CSS de `src/styles/_tokens.scss`: los valores de `:root` controlan el tema claro y los de `:root[data-theme='dark']` el oscuro. Cambia el token existente que corresponda (`--primary`, `--bg`, `--surface`, `--text`, entre otros) para mantener el mismo color en toda la interfaz. Evita añadir colores hexadecimales directamente a los estilos de componentes; usa los tokens para conservar la coherencia entre temas y estados.
+
 ## Running end-to-end tests
 
 For end-to-end (e2e) testing, run:

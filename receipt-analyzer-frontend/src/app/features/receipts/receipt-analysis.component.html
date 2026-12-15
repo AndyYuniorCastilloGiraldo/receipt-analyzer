@@ -1,53 +1,61 @@
-<section class="page-heading">
+<section class="page-heading" appReveal>
   <div>
     <span class="eyebrow">ANÁLISIS INTELIGENTE</span>
     <h1>Analiza un recibo</h1>
     <p>Sube una imagen legible. Gemini extraerá la información y la guardará en tu historial.</p>
   </div>
-  <a class="button button-secondary" routerLink="/receipts">← Volver al historial</a>
+  <a class="ui-button ui-button--secondary" routerLink="/receipts"><app-icon name="arrow-left" /> Volver al historial</a>
 </section>
 
 <div class="analysis-layout">
-  <section class="panel upload-panel">
+  <section class="ui-card upload-panel">
     @if (result) {
-      <div class="success-banner" role="status"><span>✓</span><div><strong>Recibo guardado</strong><small>{{ result.message }}</small></div></div>
+      <div class="success-banner" role="status"><app-icon name="check" /><div><strong>Recibo guardado</strong><small>{{ result.message }}</small></div></div>
     }
 
     @if (!result) {
       @if (previewUrl && selectedFile) {
-        <div class="preview-card">
-          <div class="preview-heading"><div><strong>Imagen seleccionada</strong><small>{{ selectedFile.name }} · {{ (selectedFile.size / 1048576).toFixed(2) }} MB</small></div><button class="remove-button" type="button" (click)="removeFile()">Quitar</button></div>
-          <img [src]="previewUrl" alt="Vista previa del recibo seleccionado" />
+        <div class="preview-card" appReveal>
+          <div class="preview-heading"><div><strong>Imagen seleccionada</strong><small>{{ selectedFile.name }} · {{ (selectedFile.size / 1048576).toFixed(2) }} MB</small></div><button class="ui-button ui-button--danger ui-button--sm remove-button" type="button" (click)="removeFile()">Quitar</button></div>
+          <div class="preview-image-wrap">
+            <img [src]="previewUrl" alt="Vista previa del recibo seleccionado" />
+            @if (loading) { <span class="preview-scan" aria-hidden="true"></span> }
+          </div>
         </div>
       } @else {
         <div
           class="drop-zone"
+          appReveal
           [class.dragging]="dragging"
           (drop)="onDrop($event)"
           (dragover)="onDragOver($event)"
           (dragleave)="onDragLeave()"
         >
           <input #fileInput class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" (change)="onFileSelected($event)" />
-          <span class="upload-icon">↑</span>
+          <span class="upload-icon"><app-icon name="upload" /></span>
           <h2>Arrastra tu recibo aquí</h2>
           <p>o selecciona una imagen desde tu dispositivo</p>
-          <button type="button" class="button button-secondary" (click)="openFilePicker(fileInput)">Seleccionar imagen</button>
+          <button type="button" class="ui-button ui-button--secondary" (click)="openFilePicker(fileInput)">Seleccionar imagen</button>
           <span class="file-hint">JPEG, PNG o WebP · Máximo 10 MB</span>
         </div>
       }
 
-      @if (errorMessage) { <div class="notice notice-error" role="alert">{{ errorMessage }}</div> }
+      @if (errorMessage) { <div class="ui-notice ui-notice-error" role="alert"><app-icon name="alert" />{{ errorMessage }}</div> }
 
-      <div class="privacy-note"><span aria-hidden="true">⌑</span><span>Tu imagen se procesa de forma segura en el backend. No se guarda el archivo, solo los datos extraídos.</span></div>
+      <div class="privacy-note"><app-icon name="shield" /><span>Tu imagen se procesa de forma segura en el backend. No se guarda el archivo, solo los datos extraídos.</span></div>
 
-      <button class="button button-primary analyze-button" type="button" [disabled]="!selectedFile || loading" (click)="analyze()">
-        @if (loading) { <span class="spinner spinner-light"></span> Analizando con Gemini… }
+      <button class="ui-button ui-button--primary ui-button--lg analyze-button" type="button" [disabled]="!selectedFile || loading" [attr.aria-busy]="loading" (click)="analyze()">
+        @if (loading) { <span class="spinner"></span> Analizando con Gemini… }
         @else if (errorMessage && selectedFile) { Reintentar análisis }
-        @else { <span aria-hidden="true">✳</span> Analizar y guardar recibo }
+        @else { <app-icon name="sparkles" /> Analizar y guardar recibo }
       </button>
       @if (loading) { <div class="processing-note" role="status" aria-live="polite">La imagen se optimiza antes de enviarla. El análisis puede tardar hasta 35 segundos según la disponibilidad de Gemini.</div> }
     } @else {
-      <div class="result-heading"><span class="result-check">✓</span><div><h2>Extracción completada</h2><p>Los datos ya se guardaron en tu cuenta.</p></div></div>
+      <div class="result-heading" appReveal><span class="result-check"><app-icon name="check" /></span><div><h2>Extracción completada</h2><p>Los datos ya se guardaron en tu cuenta.</p></div></div>
+      <div class="analysis-total" appReveal>
+        <span>Total del recibo</span>
+        <strong>{{ result.receipt.total | currency: result.receipt.currency : 'symbol' : '1.2-2' }}</strong>
+      </div>
       <div class="result-summary">
         <div><span>Tienda</span><strong>{{ result.receipt.storeName }}</strong></div>
         <div><span>Fecha</span><strong>{{ result.receipt.purchaseDate | date: 'mediumDate' }}</strong></div>
@@ -61,7 +69,6 @@
         @if (result.receipt.taxAmount != null) { <div><span>IGV / impuestos</span><strong>{{ result.receipt.taxAmount | currency: result.receipt.currency : 'symbol' : '1.2-2' }}</strong></div> }
         @if (result.receipt.discounts != null) { <div><span>Descuentos</span><strong>{{ result.receipt.discounts | currency: result.receipt.currency : 'symbol' : '1.2-2' }}</strong></div> }
         @if (result.receipt.tip != null) { <div><span>Propina</span><strong>{{ result.receipt.tip | currency: result.receipt.currency : 'symbol' : '1.2-2' }}</strong></div> }
-        <div><span>Total</span><strong>{{ result.receipt.total | currency: result.receipt.currency : 'symbol' : '1.2-2' }}</strong></div>
       </div>
       @if (result.receipt.observations || additionalDataEntries(result.receipt.additionalData).length) {
         <dl class="analysis-extra-data">
@@ -74,7 +81,8 @@
       <h3 class="products-heading">Productos detectados <span>{{ result.products.length }}</span></h3>
       <div class="analyzed-products">
         @for (product of result.products; track product.id) {
-          <div class="analyzed-product"><span class="product-dot">◈</span><span class="product-copy"><strong>{{ product.name }}</strong><small>{{ product.quantity }}{{ product.unit ? ' ' + product.unit : '' }} × {{ product.unitPrice | currency: result.receipt.currency : 'symbol' : '1.2-2' }}@if (product.category) { · {{ product.category }}}</small>
+          <div class="analyzed-product" appReveal><span class="product-dot"><app-icon name="box" /></span><span class="product-copy"><strong>{{ product.name }}</strong><small>{{ product.quantity }}{{ product.unit ? ' ' + product.unit : '' }} × {{ product.unitPrice | currency: result.receipt.currency : 'symbol' : '1.2-2' }}</small>
+            @if (product.category) { <span class="ui-chip category-chip">{{ product.category }}</span> }
             @if (product.discount != null || product.taxAmount != null || additionalDataEntries(product.additionalData).length) {
               <span class="product-extra-data">
                 @if (product.discount != null) { Descuento: {{ product.discount | currency: result.receipt.currency : 'symbol' : '1.2-2' }} }
@@ -85,17 +93,17 @@
           </span><strong>{{ product.subtotal | currency: result.receipt.currency : 'symbol' : '1.2-2' }}</strong></div>
         }
       </div>
-      <div class="result-actions"><a class="button button-primary" [routerLink]="['/receipts', result.receiptId]">Ver detalle del recibo</a><button type="button" class="button button-secondary" (click)="removeFile()">Analizar otro</button></div>
+      <div class="result-actions"><a class="ui-button ui-button--primary" [routerLink]="['/receipts', result.receiptId]">Ver detalle del recibo</a><button type="button" class="ui-button ui-button--secondary" (click)="removeFile()">Analizar otro</button></div>
     }
   </section>
 
   <aside class="analysis-aside">
-    <article class="aside-card">
-      <span class="aside-icon">✳</span><h2>De la foto a tus gastos</h2>
+    <article class="aside-card" appReveal>
+      <span class="aside-icon"><app-icon name="sparkles" /></span><h2>De la foto a tus gastos</h2>
       <p>El backend analiza la imagen y guarda el recibo junto con los productos reconocidos.</p>
       <ul><li>Nombre de la tienda y fecha</li><li>Total y moneda detectados</li><li>Productos, cantidades y precios</li></ul>
     </article>
-    <article class="aside-card hint-card">
+    <article class="aside-card hint-card" appReveal>
       <h3>Para mejores resultados</h3>
       <ul><li>Usa una foto enfocada y con buena luz.</li><li>Asegúrate de incluir el total y los productos.</li><li>Evita sombras y recortes en los bordes.</li></ul>
     </article>
