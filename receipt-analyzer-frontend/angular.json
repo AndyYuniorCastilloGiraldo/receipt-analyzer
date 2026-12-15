@@ -65,7 +65,8 @@
               "buildTarget": "receipt-analyzer-frontend:build:production"
             },
             "development": {
-              "buildTarget": "receipt-analyzer-frontend:build:development"
+              "buildTarget": "receipt-analyzer-frontend:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"

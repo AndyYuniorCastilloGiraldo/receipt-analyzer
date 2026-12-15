@@ -30,7 +30,7 @@ describe('ReceiptDetailComponent', () => {
     const fixture = TestBed.createComponent(ReceiptDetailComponent);
     fixture.detectChanges();
 
-    http.expectOne('http://localhost:8080/api/v1/receipts/7').flush({
+    http.expectOne('/api/v1/receipts/7').flush({
       status: 200,
       message: 'Receipt retrieved',
       data: {
@@ -55,7 +55,7 @@ describe('ReceiptDetailComponent', () => {
       },
       errors: {}
     });
-    http.expectOne('http://localhost:8080/api/v1/receipts/7/products').flush({
+    http.expectOne('/api/v1/receipts/7/products').flush({
       status: 200,
       message: 'Products retrieved',
       data: [{
@@ -87,7 +87,7 @@ describe('ReceiptDetailComponent', () => {
     const fixture = TestBed.createComponent(ReceiptDetailComponent);
     fixture.detectChanges();
 
-    http.expectOne('http://localhost:8080/api/v1/receipts/7').flush({
+    http.expectOne('/api/v1/receipts/7').flush({
       status: 200,
       message: 'Receipt retrieved',
       data: {
@@ -100,7 +100,7 @@ describe('ReceiptDetailComponent', () => {
       },
       errors: {}
     });
-    http.expectOne('http://localhost:8080/api/v1/receipts/7/products').flush({
+    http.expectOne('/api/v1/receipts/7/products').flush({
       status: 200,
       message: 'Products retrieved',
       data: []

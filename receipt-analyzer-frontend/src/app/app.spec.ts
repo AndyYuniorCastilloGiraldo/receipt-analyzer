@@ -40,14 +40,14 @@ describe('App', () => {
     await TestBed.inject(Router).navigateByUrl('/dashboard');
     fixture.detectChanges(false);
     const http = TestBed.inject(HttpTestingController);
-    http.expectOne('http://localhost:8080/api/v1/users/me').flush({
+    http.expectOne('/api/v1/users/me').flush({
       data: { id: 1, fullName: 'Test User', email: 'test@example.com', createdAt: '2026-01-01T00:00:00Z' }
     });
-    http.expectOne('http://localhost:8080/api/v1/receipts/statistics').flush({
+    http.expectOne('/api/v1/receipts/statistics').flush({
       data: { expensesByCurrency: [], expensesByMonth: [], expensesByStore: [], mostPurchasedProducts: [] }
     });
     http.expectOne((request) =>
-      request.url === 'http://localhost:8080/api/v1/receipts/history' &&
+      request.url === '/api/v1/receipts/history' &&
       request.params.get('page') === '0' &&
       request.params.get('size') === '5'
     ).flush({ data: { content: [], page: 0, size: 5, totalElements: 0, totalPages: 0, first: true, last: true } });
@@ -70,14 +70,14 @@ describe('App', () => {
 
     await router.navigateByUrl('/receipts/analyze');
     fixture.detectChanges(false);
-    http.expectOne('http://localhost:8080/api/v1/users/me').flush(profileResponse);
+    http.expectOne('/api/v1/users/me').flush(profileResponse);
     fixture.detectChanges(false);
     expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toContain('Analiza un recibo');
 
     await router.navigateByUrl('/receipts');
     fixture.detectChanges(false);
     http.expectOne((request) =>
-      request.url === 'http://localhost:8080/api/v1/receipts/history' &&
+      request.url === '/api/v1/receipts/history' &&
       request.params.get('size') === '10'
     ).flush({
       data: { content: [], page: 0, size: 10, totalElements: 0, totalPages: 0, first: true, last: true }
@@ -87,10 +87,10 @@ describe('App', () => {
 
     await router.navigateByUrl('/receipts/1');
     fixture.detectChanges(false);
-    http.expectOne('http://localhost:8080/api/v1/receipts/1').flush({
+    http.expectOne('/api/v1/receipts/1').flush({
       data: { id: 1, storeName: 'Tienda', purchaseDate: '2026-01-01', total: 10, currency: 'PEN', createdAt: '2026-01-01T00:00:00Z' }
     });
-    http.expectOne('http://localhost:8080/api/v1/receipts/1/products').flush({ data: [] });
+    http.expectOne('/api/v1/receipts/1/products').flush({ data: [] });
     await fixture.whenStable();
     fixture.detectChanges(false);
     expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toContain('Tienda');
@@ -98,7 +98,7 @@ describe('App', () => {
     await router.navigateByUrl('/products');
     fixture.detectChanges(false);
     http.expectOne((request) =>
-      request.url === 'http://localhost:8080/api/v1/receipts/history' &&
+      request.url === '/api/v1/receipts/history' &&
       request.params.get('size') === '100'
     ).flush({
       data: { content: [], page: 0, size: 100, totalElements: 0, totalPages: 0, first: true, last: true }
@@ -108,7 +108,7 @@ describe('App', () => {
 
     await router.navigateByUrl('/statistics');
     fixture.detectChanges(false);
-    http.expectOne('http://localhost:8080/api/v1/receipts/statistics').flush({
+    http.expectOne('/api/v1/receipts/statistics').flush({
       data: { expensesByCurrency: [], expensesByMonth: [], expensesByStore: [], mostPurchasedProducts: [] }
     });
     fixture.detectChanges(false);

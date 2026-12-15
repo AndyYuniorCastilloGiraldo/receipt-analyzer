@@ -29,7 +29,7 @@ describe('ReceiptApiService', () => {
       toDate: '2026-01-31'
     }).subscribe();
 
-    const request = http.expectOne((req) => req.url === 'http://localhost:8080/api/v1/receipts/history');
+    const request = http.expectOne((req) => req.url === '/api/v1/receipts/history');
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('page')).toBe('2');
     expect(request.request.params.get('size')).toBe('10');
@@ -44,7 +44,7 @@ describe('ReceiptApiService', () => {
     const image = new File(['receipt image bytes'], 'receipt.png', { type: 'image/png' });
     service.analyzeAndSave(image).subscribe();
 
-    const request = http.expectOne('http://localhost:8080/api/v1/ai/receipt-analysis/upload');
+    const request = http.expectOne('/api/v1/ai/receipt-analysis/upload');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toBeInstanceOf(FormData);
     expect((request.request.body as FormData).get('image')).toBe(image);
@@ -80,7 +80,7 @@ describe('ReceiptApiService', () => {
       await vi.waitFor(() => {
         expect(canvasContext.drawImage).toHaveBeenCalled();
       });
-      const request = http.expectOne('http://localhost:8080/api/v1/ai/receipt-analysis/upload');
+      const request = http.expectOne('/api/v1/ai/receipt-analysis/upload');
       const uploaded = (request.request.body as FormData).get('image') as File;
       expect(uploaded.type).toBe('image/jpeg');
       expect(uploaded.name).toBe('receipt.jpg');
@@ -107,7 +107,7 @@ describe('ReceiptApiService', () => {
         receivedError = error;
       }
     });
-    const request = http.expectOne('http://localhost:8080/api/v1/ai/receipt-analysis/upload');
+    const request = http.expectOne('/api/v1/ai/receipt-analysis/upload');
 
     await vi.advanceTimersByTimeAsync(35_000);
 

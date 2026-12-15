@@ -1,0 +1,21 @@
+# Environment files and local credentials
+.env
+.env.*
+!.env.example
+*.env
+secrets/
+.secrets/
+
+# Local build output and caches
+**/node_modules/
+**/dist/
+**/target/
+**/.angular/
+**/coverage/
+*.log
+
+# Local IDE and operating system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

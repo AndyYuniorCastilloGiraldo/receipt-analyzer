@@ -42,7 +42,7 @@ describe('AuthPageComponent', () => {
     setInput(fixture.nativeElement, '#login-password', 'StrongPass123!');
     submitForm(fixture.nativeElement, 'form');
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/auth/login');
+    const request = httpTestingController.expectOne('/api/v1/auth/login');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       email: 'client@example.com',
@@ -80,7 +80,7 @@ describe('AuthPageComponent', () => {
     setInput(fixture.nativeElement, '#register-confirm-password', 'StrongPass123!');
     submitForm(fixture.nativeElement, 'form');
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/auth/register');
+    const request = httpTestingController.expectOne('/api/v1/auth/register');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       fullName: 'Receipt Client',
@@ -124,7 +124,7 @@ describe('AuthPageComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Las contraseñas no coinciden.');
-    httpTestingController.expectNone('http://localhost:8080/api/v1/auth/register');
+    httpTestingController.expectNone('/api/v1/auth/register');
   });
 
   it('displays field validation errors returned by Spring Boot', () => {
@@ -141,7 +141,7 @@ describe('AuthPageComponent', () => {
     setInput(fixture.nativeElement, '#register-confirm-password', 'StrongPass123!');
     submitForm(fixture.nativeElement, 'form');
 
-    const request = httpTestingController.expectOne('http://localhost:8080/api/v1/auth/register');
+    const request = httpTestingController.expectOne('/api/v1/auth/register');
     request.flush(
       {
         timestamp: new Date().toISOString(),

@@ -26,7 +26,7 @@ describe('ReceiptAnalysisComponent', () => {
     fixture.detectChanges();
 
     fixture.nativeElement.querySelector('.analyze-button').click();
-    const firstRequest = http.expectOne('http://localhost:8080/api/v1/ai/receipt-analysis/upload');
+    const firstRequest = http.expectOne('/api/v1/ai/receipt-analysis/upload');
     firstRequest.flush({
       status: 503,
       message: 'El servicio de análisis está saturado.',
@@ -42,7 +42,7 @@ describe('ReceiptAnalysisComponent', () => {
     expect(retryButton.textContent).toContain('Reintentar análisis');
 
     retryButton.click();
-    const retryRequest = http.expectOne('http://localhost:8080/api/v1/ai/receipt-analysis/upload');
+    const retryRequest = http.expectOne('/api/v1/ai/receipt-analysis/upload');
     retryRequest.flush({
       status: 504,
       message: 'Gateway timeout',
@@ -65,7 +65,7 @@ describe('ReceiptAnalysisComponent', () => {
     fixture.detectChanges();
 
     fixture.nativeElement.querySelector('.analyze-button').click();
-    const request = http.expectOne('http://localhost:8080/api/v1/ai/receipt-analysis/upload');
+    const request = http.expectOne('/api/v1/ai/receipt-analysis/upload');
     request.flush({
       status: 201,
       message: 'Receipt analyzed',

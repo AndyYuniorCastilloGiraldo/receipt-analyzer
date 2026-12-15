@@ -1,0 +1,11 @@
+.git
+.gitignore
+.mvn/wrapper/maven-wrapper.jar
+target
+HELP.md
+**/application-local.yml
+**/application-local.yaml
+.env
+.env.*
+*.env
+**/*.log
