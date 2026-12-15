@@ -1,8 +1,8 @@
 <section class="page-heading" appReveal>
   <div>
-    <span class="eyebrow">ANÁLISIS INTELIGENTE</span>
+    <span class="eyebrow">TUS COMPRAS, EN ORDEN</span>
     <h1>Analiza un recibo</h1>
-    <p>Sube una imagen legible. Gemini extraerá la información y la guardará en tu historial.</p>
+    <p>Elige una imagen clara para guardar el detalle de tu compra.</p>
   </div>
   <a class="ui-button ui-button--secondary" routerLink="/receipts"><app-icon name="arrow-left" /> Volver al historial</a>
 </section>
@@ -33,8 +33,8 @@
         >
           <input #fileInput class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" (change)="onFileSelected($event)" />
           <span class="upload-icon"><app-icon name="upload" /></span>
-          <h2>Arrastra tu recibo aquí</h2>
-          <p>o selecciona una imagen desde tu dispositivo</p>
+          <h2>Suelta tu boleta aquí</h2>
+          <p>o busca una imagen en tu dispositivo</p>
           <button type="button" class="ui-button ui-button--secondary" (click)="openFilePicker(fileInput)">Seleccionar imagen</button>
           <span class="file-hint">JPEG, PNG o WebP · Máximo 10 MB</span>
         </div>
@@ -42,14 +42,14 @@
 
       @if (errorMessage) { <div class="ui-notice ui-notice-error" role="alert"><app-icon name="alert" />{{ errorMessage }}</div> }
 
-      <div class="privacy-note"><app-icon name="shield" /><span>Tu imagen se procesa de forma segura en el backend. No se guarda el archivo, solo los datos extraídos.</span></div>
+      <div class="privacy-note"><app-icon name="shield" /><span>La imagen se usa para extraer los datos de tu compra; no se guarda en tu historial.</span></div>
 
       <button class="ui-button ui-button--primary ui-button--lg analyze-button" type="button" [disabled]="!selectedFile || loading" [attr.aria-busy]="loading" (click)="analyze()">
-        @if (loading) { <span class="spinner"></span> Analizando con Gemini… }
+        @if (loading) { <span class="spinner"></span> Analizando boleta… }
         @else if (errorMessage && selectedFile) { Reintentar análisis }
-        @else { <app-icon name="sparkles" /> Analizar y guardar recibo }
+        @else { <app-icon name="sparkles" /> Analizar boleta }
       </button>
-      @if (loading) { <div class="processing-note" role="status" aria-live="polite">La imagen se optimiza antes de enviarla. El análisis puede tardar hasta 35 segundos según la disponibilidad de Gemini.</div> }
+      @if (loading) { <div class="processing-note" role="status" aria-live="polite">Estamos leyendo los datos de tu compra. Esto puede tardar unos segundos.</div> }
     } @else {
       <div class="result-heading" appReveal><span class="result-check"><app-icon name="check" /></span><div><h2>Extracción completada</h2><p>Los datos ya se guardaron en tu cuenta.</p></div></div>
       <div class="analysis-total" appReveal>
@@ -97,15 +97,4 @@
     }
   </section>
 
-  <aside class="analysis-aside">
-    <article class="aside-card" appReveal>
-      <span class="aside-icon"><app-icon name="sparkles" /></span><h2>De la foto a tus gastos</h2>
-      <p>El backend analiza la imagen y guarda el recibo junto con los productos reconocidos.</p>
-      <ul><li>Nombre de la tienda y fecha</li><li>Total y moneda detectados</li><li>Productos, cantidades y precios</li></ul>
-    </article>
-    <article class="aside-card hint-card" appReveal>
-      <h3>Para mejores resultados</h3>
-      <ul><li>Usa una foto enfocada y con buena luz.</li><li>Asegúrate de incluir el total y los productos.</li><li>Evita sombras y recortes en los bordes.</li></ul>
-    </article>
-  </aside>
 </div>

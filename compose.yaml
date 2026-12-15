@@ -26,6 +26,8 @@ services:
     build:
       context: ./receipt-analyzer-api
       dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
     environment:
       SPRING_PROFILES_ACTIVE: local
       DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-receipt_analyzer}?serverTimezone=America/Lima
