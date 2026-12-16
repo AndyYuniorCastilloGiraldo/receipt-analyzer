@@ -63,3 +63,22 @@ receipt-analyzer-main/
 ├── DATABASE.md                  # Esquema y modelo de datos
 ├── DOCKER.md                    # Guía detallada de contenedores
 └── .env.example                 # Plantilla de variables de entorno
+
+## Vista Previa
+
+| Inicio de Sesión | Dashboard Principal |
+| :---: | :---: |
+| <img width="1711" height="932" alt="image" src="https://github.com/user-attachments/assets/9153b9bc-0dd1-480a-b212-4b30edc18315" />
+ | <img width="1909" height="991" alt="image" src="https://github.com/user-attachments/assets/ee267954-dc0d-426d-94aa-b8574217ca30" />
+ |
+
+## Endpoints Principales (API REST)
+
+| Método | Ruta | Descripción |
+| :--- | :--- | :--- |
+| `POST` | `/api/auth/register` | Registro de nuevo usuario con verificación por correo |
+| `POST` | `/api/auth/login` | Autenticación y emisión de token JWT |
+| `POST` | `/api/receipts/analyze` | Escaneo y extracción de datos de boleta con Gemini AI |
+| `GET` | `/api/receipts` | Listado e historial de boletas registradas por usuario |
+| `GET` | `/api/receipts/statistics` | Métricas acumuladas, promedios y consumo mensual |
+| `GET` | `/api/products` | Consulta de productos extraídos por comprobante |
