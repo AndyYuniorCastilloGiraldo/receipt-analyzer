@@ -1,1 +1,439 @@
-:host { display: block; }
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.auth-studio {
+  align-items: center;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.55), transparent 45%),
+    radial-gradient(circle at 82% 84%, rgba(11, 11, 11, 0.08), transparent 42%),
+    var(--studio-bg);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden;
+  padding: clamp(4.5rem, 8vh, 6rem) 1.25rem 2.25rem;
+  position: relative;
+}
+
+:host-context(:root[data-theme='dark']) .auth-studio {
+  background:
+    radial-gradient(circle at 24% 20%, rgba(255, 255, 255, 0.05), transparent 46%),
+    radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.03), transparent 42%),
+    var(--studio-bg);
+}
+
+.auth-theme-toggle {
+  position: fixed;
+  right: clamp(1.1rem, 3vw, 2rem);
+  top: clamp(1.1rem, 3vw, 2rem);
+  z-index: 10;
+}
+
+/* 3D Floating Physical Receipts Stage */
+.receipts-stage {
+  height: 620px;
+  left: 50%;
+  max-width: 780px;
+  perspective: 1200px;
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(96vw, 760px);
+  z-index: 1;
+}
+
+.floating-receipt {
+  border-radius: 14px;
+  display: grid;
+  gap: 0.65rem;
+  padding: 1.15rem 1.2rem;
+  position: absolute;
+  transform-style: preserve-3d;
+}
+
+.receipt-top-meta {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.receipt-dot-badge {
+  background: currentColor;
+  border-radius: 9999px;
+  height: 7px;
+  opacity: 0.7;
+  width: 7px;
+}
+
+.receipt-code {
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+  opacity: 0.65;
+}
+
+.receipt-merchant {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.receipt-customer {
+  font-size: 0.72rem;
+  margin-top: -0.35rem;
+  opacity: 0.68;
+}
+
+.receipt-divider {
+  border-top: 1px dashed rgba(107, 107, 107, 0.35);
+}
+
+.receipt-line,
+.receipt-sum {
+  align-items: baseline;
+  display: flex;
+  font-size: 0.74rem;
+  gap: 1rem;
+  justify-content: space-between;
+}
+
+.receipt-line {
+  opacity: 0.8;
+}
+
+.receipt-sum strong {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* Protagonist Apple Store Receipt */
+.receipt-protagonist {
+  animation: float-protagonist 7.2s ease-in-out infinite;
+  background: #FFFFFF;
+  border: 1px solid rgba(11, 11, 11, 0.08);
+  box-shadow:
+    0 34px 70px rgba(11, 11, 11, 0.2),
+    0 8px 20px rgba(11, 11, 11, 0.08);
+  color: #0B0B0B;
+  right: 12px;
+  top: -12px;
+  width: 248px;
+  z-index: 3;
+}
+
+.apple-mark {
+  align-items: center;
+  display: inline-flex;
+  height: 18px;
+  width: 18px;
+}
+
+.apple-mark svg {
+  height: 100%;
+  width: 100%;
+}
+
+.receipt-barcode {
+  color: #0B0B0B;
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 0.15rem;
+  opacity: 0.85;
+  text-align: center;
+}
+
+.receipt-barcode svg {
+  height: 22px;
+  width: 100%;
+}
+
+.receipt-barcode span {
+  font-size: 0.58rem;
+  letter-spacing: 0.18em;
+}
+
+/* Secondary blurred receipts */
+.receipt-secondary-light {
+  animation: float-secondary-a 9s ease-in-out infinite;
+  background: #FFFFFF;
+  border: 1px solid rgba(11, 11, 11, 0.07);
+  box-shadow: 0 24px 50px rgba(11, 11, 11, 0.12);
+  color: #0B0B0B;
+  filter: blur(2px);
+  left: 16px;
+  opacity: 0.85;
+  top: 52px;
+  width: 220px;
+  z-index: 1;
+}
+
+.receipt-secondary-dark {
+  animation: float-secondary-b 8.4s ease-in-out infinite;
+  background: #1A1A1A;
+  border: 1px solid #333333;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.34);
+  color: #FFFFFF;
+  filter: blur(2px);
+  bottom: 24px;
+  left: 36px;
+  opacity: 0.9;
+  width: 226px;
+  z-index: 1;
+}
+
+/* Frosted glass card */
+.auth-glass-card {
+  animation: glass-card-enter 560ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  background: var(--surface-glass);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  border-radius: 28px;
+  box-shadow: var(--shadow-glass);
+  max-width: 440px;
+  padding: clamp(1.75rem, 4vw, 2.5rem);
+  position: relative;
+  width: 100%;
+  z-index: 2;
+}
+
+:host-context(:root[data-theme='dark']) .auth-glass-card {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.auth-brand {
+  color: var(--text);
+  display: inline-flex;
+  margin-bottom: 1.5rem;
+  text-decoration: none;
+}
+
+.auth-brand-logo {
+  height: 30px;
+}
+
+.card-heading .eyebrow {
+  margin-bottom: 0.45rem;
+}
+
+.card-heading h2 {
+  color: var(--text);
+  font-size: clamp(1.65rem, 3vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 0;
+}
+
+.card-subtitle {
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+  margin: 0.5rem 0 1.4rem;
+}
+
+.mode-switch {
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-bottom: 1.4rem;
+  padding: 4px;
+}
+
+.mode-switch button {
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  min-height: 38px;
+  transition:
+    background-color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.mode-switch button.selected {
+  background: var(--primary);
+  box-shadow: var(--shadow-soft);
+  color: var(--on-primary);
+}
+
+.back-login-link {
+  margin-bottom: 0.85rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.auth-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.auth-field label {
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+/* Minimalist bottom-border inputs */
+.auth-field input:not([type='checkbox']):not([type='radio']) {
+  background: transparent;
+  border: 0;
+  border-bottom: 1.5px solid var(--border-strong);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--text);
+  min-height: 44px;
+  padding: 0 2px;
+  transition: border-color 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  width: 100%;
+}
+
+.auth-field input:focus {
+  border-bottom-color: var(--primary);
+  box-shadow: 0 2px 0 -1px var(--primary);
+  outline: none;
+}
+
+.auth-field input[aria-invalid='true'] {
+  border-bottom-color: var(--danger);
+}
+
+.password-field {
+  position: relative;
+}
+
+.password-field input:not([type='checkbox']):not([type='radio']) {
+  padding-right: 4.5rem;
+}
+
+.password-toggle {
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 0.35rem 0.5rem;
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.password-toggle:hover {
+  color: var(--text);
+}
+
+.field-hint {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.field-error {
+  color: var(--danger-text);
+  display: block;
+  font-size: 0.72rem;
+}
+
+.submit-button {
+  margin-top: 0.45rem;
+  width: 100%;
+}
+
+.recovery-link {
+  align-self: center;
+  font-size: 0.78rem;
+}
+
+.auth-studio-footer {
+  color: var(--muted);
+  font-size: 0.74rem;
+  letter-spacing: 0.01em;
+  margin-top: 1.5rem;
+  position: relative;
+  text-align: center;
+  z-index: 2;
+}
+
+@keyframes glass-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes float-protagonist {
+  0%, 100% {
+    transform: translate3d(0, 0, 24px) rotate(7deg);
+  }
+  50% {
+    transform: translate3d(4px, -12px, 24px) rotate(4.5deg);
+  }
+}
+
+@keyframes float-secondary-a {
+  0%, 100% {
+    transform: translate3d(0, 0, -30px) rotate(-10deg);
+  }
+  50% {
+    transform: translate3d(-6px, -10px, -30px) rotate(-7.5deg);
+  }
+}
+
+@keyframes float-secondary-b {
+  0%, 100% {
+    transform: translate3d(0, 0, -45px) rotate(-6deg);
+  }
+  50% {
+    transform: translate3d(5px, 9px, -45px) rotate(-8.5deg);
+  }
+}
+
+@media (max-width: 720px) {
+  .receipts-stage {
+    height: 100%;
+    width: 100%;
+  }
+
+  .receipt-protagonist {
+    right: -28px;
+    top: 22px;
+    transform: scale(0.84) rotate(7deg);
+  }
+
+  .receipt-secondary-light,
+  .receipt-secondary-dark {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-glass-card,
+  .receipt-protagonist,
+  .receipt-secondary-light,
+  .receipt-secondary-dark {
+    animation: none;
+  }
+}

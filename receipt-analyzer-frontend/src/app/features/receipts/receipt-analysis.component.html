@@ -47,7 +47,7 @@
       <button class="ui-button ui-button--primary ui-button--lg analyze-button" type="button" [disabled]="!selectedFile || loading" [attr.aria-busy]="loading" (click)="analyze()">
         @if (loading) { <span class="spinner"></span> Analizando boleta… }
         @else if (errorMessage && selectedFile) { Reintentar análisis }
-        @else { <app-icon name="sparkles" /> Analizar boleta }
+        @else { <app-icon name="scan" /> Analizar boleta }
       </button>
       @if (loading) { <div class="processing-note" role="status" aria-live="polite">Estamos leyendo los datos de tu compra. Esto puede tardar unos segundos.</div> }
     } @else {

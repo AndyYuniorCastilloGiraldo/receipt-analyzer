@@ -106,19 +106,19 @@ const passwordByteLimit: ValidatorFn = (control: AbstractControl): ValidationErr
   `,
   styles: [`
     :host { display: block; min-height: 100%; }
-    .action-page { min-height: 100vh; display: grid; place-items: center; padding: 32px 20px; background: var(--bg); }
+    .action-page { min-height: 100vh; display: grid; place-items: center; padding: 32px 20px; background: var(--studio-bg); }
     .action-theme-toggle { position: fixed; top: 20px; right: 20px; }
-    .action-card { width: min(100%, 520px); padding: clamp(24px, 6vw, 48px); }
-    .action-brand { display: inline-block; margin-bottom: 36px; color: var(--text); font-size: 22px; font-weight: 700; text-decoration: none; }
-    .action-brand span { color: var(--primary); }
-    .action-eyebrow { color: var(--primary-text); font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-    h1 { margin: 8px 0 16px; color: var(--text); font-size: clamp(26px, 6vw, 34px); letter-spacing: -.03em; }
+    .action-card { width: min(100%, 480px); padding: clamp(24px, 6vw, 44px); border-radius: 28px; backdrop-filter: blur(24px); background: var(--surface-glass); }
+    .action-brand { display: inline-block; margin-bottom: 28px; color: var(--text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 22px; font-weight: 700; text-decoration: none; }
+    .action-brand span { color: var(--muted); }
+    .action-eyebrow { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 8px 0 16px; color: var(--text); font-size: clamp(26px, 6vw, 32px); letter-spacing: -.03em; }
     .action-status { display: flex; align-items: center; gap: 12px; padding: 20px 0; color: var(--muted); }
     .action-spinner { width: 18px; height: 18px; border: 2px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: action-spin .7s linear infinite; }
     .action-field { display: grid; gap: 8px; margin: 20px 0; }
-    .action-field label { color: var(--text); font-size: 14px; font-weight: 600; }
-    .action-field input { width: 100%; min-height: 50px; border: 1px solid var(--border); border-radius: 12px; padding: 0 14px; background: var(--surface); color: var(--text); }
-    .action-field input:focus-visible { outline: 3px solid var(--ring); border-color: var(--primary); }
+    .action-field label { color: var(--text); font-size: 13px; font-weight: 600; }
+    .action-field input { width: 100%; min-height: 46px; border: 0; border-bottom: 1.5px solid var(--border-strong); border-radius: 0; padding: 0 2px; background: transparent; color: var(--text); }
+    .action-field input:focus-visible { outline: none; border-bottom-color: var(--primary); }
     .action-error { color: var(--danger); font-size: 13px; }
     .action-submit, .action-back { width: 100%; margin-top: 16px; }
     @keyframes action-spin { to { transform: rotate(360deg); } }

@@ -9,7 +9,7 @@
 .text-link { color: var(--primary-text); font-size: 0.75rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
 .text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .product-header, .product-row { align-items: center; display: grid; gap: 0.8rem; grid-template-columns: minmax(180px, 1fr) 0.55fr 0.85fr 0.8fr; }
-.product-header { background: var(--surface-2); color: var(--muted); font-size: 0.62rem; font-weight: 700; padding: 0.75rem; }
+.product-header { background: var(--surface-2); border-radius: var(--radius-sm); color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.63rem; font-weight: 500; letter-spacing: 0.08em; padding: 0.75rem; }
 .product-header span:last-child, .product-row > strong { text-align: right; }
 .product-row { border-top: 1px solid var(--border); color: var(--muted); font-size: 0.75rem; padding: 0.75rem; }
 .product-name { align-items: flex-start; display: flex; gap: 0.6rem; min-width: 0; }

@@ -1,12 +1,7 @@
 <div class="workspace">
   <aside class="sidebar" aria-label="Navegación de Receiptly">
     <a class="brand" routerLink="/dashboard" aria-label="Receiptly, inicio">
-      <svg class="brand-mark" aria-hidden="true" fill="none" viewBox="0 0 36 36">
-        <path d="M9 5.5h18v25l-4.5-2.8-4.5 2.8-4.5-2.8L9 30.5v-25Z" stroke="currentColor" stroke-linejoin="round" stroke-width="2" />
-        <path d="M13.5 13h9M13.5 18h9" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" />
-        <circle cx="23.5" cy="24" r="2" fill="var(--primary)" />
-      </svg>
-      <span>Receipt<span class="brand-dot">·</span>ly</span>
+      <app-brand-logo class="brand-logo" />
     </a>
 
     <div class="nav-caption">TU ESPACIO</div>
@@ -31,16 +26,16 @@
       <a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page">
         <span class="nav-icon"><app-icon name="user" /></span><span>Mi perfil</span>
       </a>
-      <button type="button" class="ui-button ui-button--ghost logout-button" (click)="logout()">
+      <button type="button" class="logout-button" (click)="logout()">
         <span class="nav-icon"><app-icon name="logout" /></span><span>Cerrar sesión</span>
       </button>
-      <div class="user-summary">
+      <a class="user-summary" routerLink="/profile" aria-label="Perfil de usuario">
         <div class="avatar">{{ profile?.fullName?.charAt(0)?.toUpperCase() ?? 'U' }}</div>
         <div class="user-copy">
           <strong>{{ profile?.fullName ?? 'Tu cuenta' }}</strong>
           <span>{{ profile?.email ?? 'Sesión activa' }}</span>
         </div>
-      </div>
+      </a>
     </div>
   </aside>
 
@@ -61,6 +56,6 @@
     <main class="page-content">
       <router-outlet />
     </main>
-    <footer class="app-footer">Tus compras, claras y a la mano.</footer>
+    <footer class="app-footer">Diseñado por Andy CG</footer>
   </div>
 </div>

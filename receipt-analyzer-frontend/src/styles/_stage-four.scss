@@ -2,7 +2,7 @@
   --tab-count: 2;
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   display: grid;
   grid-template-columns: repeat(var(--tab-count), minmax(0, 1fr));
   isolation: isolate;
@@ -14,12 +14,12 @@
 .segmented-tabs > button {
   background: transparent;
   border: 0;
-  border-radius: 9px;
+  border-radius: var(--radius-pill);
   color: var(--muted);
   cursor: pointer;
   font-size: 0.78rem;
   font-weight: 600;
-  min-height: 40px;
+  min-height: 38px;
   padding: 0.45rem 0.7rem;
   position: relative;
   transition: color var(--duration-fast);
@@ -48,7 +48,7 @@
 .segmented-indicator {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: var(--radius-pill);
   bottom: 4px;
   left: 4px;
   pointer-events: none;

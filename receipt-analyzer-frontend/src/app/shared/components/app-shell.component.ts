@@ -4,12 +4,12 @@ import { AuthService } from '../../core/services/auth.service';
 import { ProfileApiService } from '../../core/services/profile-api.service';
 import { UserProfile } from '../models/user-profile.model';
 import { ThemeToggleComponent } from './theme-toggle.component';
-import { AppIconComponent } from './app-icon.component';
+import { AppIconComponent, BrandLogoComponent } from './app-icon.component';
 
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeToggleComponent, AppIconComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, ThemeToggleComponent, AppIconComponent, BrandLogoComponent],
   templateUrl: './app-shell.component.html',
   styleUrl: './app-shell.component.scss'
 })

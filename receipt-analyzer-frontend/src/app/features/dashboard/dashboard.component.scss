@@ -1,105 +1,555 @@
-.metric-grid {
-  display: grid;
-  gap: 1rem;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 1.8rem 0;
+:host {
+  display: block;
 }
 
-.metric-card,
-.ui-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 1rem;
-  box-shadow: var(--shadow-soft);
+.dashboard-header {
+  margin-bottom: 1.5rem;
 }
 
-.metric-card {
-  min-height: 146px;
-  padding: 1.15rem 1.25rem;
-}
-
-.metric-top {
-  align-items: center;
-  display: flex;
-  gap: 0.65rem;
-}
-
-.metric-icon,
-.quick-icon {
-  align-items: center;
-  border-radius: 0.7rem;
-  display: inline-flex;
-  font-size: 1.15rem;
-  height: 2.25rem;
-  justify-content: center;
-  width: 2.25rem;
-}
-
-.metric-icon { background: var(--primary-soft); color: var(--primary-text); }
-
-.metric-label {
-  color: var(--muted);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
-
-.metric-value {
-  color: var(--text);
-  font-size: 1.55rem;
-  font-weight: 730;
-  letter-spacing: -0.035em;
-  margin: 1rem 0 0.1rem;
-}
-
-.metric-footnote { color: var(--muted); font-size: 0.73rem; }
-
-.dashboard-grid {
+.bento-top-grid {
   display: grid;
   gap: 1.15rem;
-  grid-template-columns: minmax(0, 1.1fr) minmax(330px, 0.9fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 1.15rem;
 }
 
-.ui-card { min-width: 0; padding: 1.35rem; }
-
-
-.text-link { color: var(--primary-text); font-size: 0.76rem; font-weight: 650; text-decoration: none; white-space: nowrap; }
-.text-link:hover { color: var(--primary-hover); text-decoration: underline; }
-
-.monthly-list { display: grid; gap: 1.15rem; }
-.month-meta { align-items: center; color: var(--muted); display: flex; font-size: 0.77rem; justify-content: space-between; margin-bottom: 0.45rem; }
-.month-meta strong { color: var(--text); font-size: 0.8rem; }
-.bar-track { background: var(--surface); border-radius: 999px; height: 7px; overflow: hidden; }
-.bar-fill { background: var(--primary); border-radius: inherit; display: block; height: 100%; min-width: 3px; transition: width 250ms ease; }
-.month-count { color: var(--muted); display: block; font-size: 0.66rem; margin-top: 0.35rem; }
-
-.receipt-list { display: grid; }
-.receipt-row { align-items: center; border-top: 1px solid var(--border); color: inherit; display: flex; gap: 0.7rem; min-width: 0; padding: 0.82rem 0; text-decoration: none; }
-.receipt-row:first-child { border-top: 0; padding-top: 0; }
-.receipt-row:hover .receipt-main strong { color: var(--muted); }
-.store-avatar { align-items: center; background: var(--primary-soft); border-radius: 0.65rem; color: var(--primary-text); display: flex; flex: 0 0 auto; font-size: 0.85rem; font-weight: 700; height: 2.4rem; justify-content: center; width: 2.4rem; }
-.receipt-main { display: grid; flex: 1; gap: 0.22rem; min-width: 0; }
-.receipt-main strong { color: var(--text); font-size: 0.78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.receipt-main small { color: var(--muted); font-size: 0.68rem; }
-.receipt-total { color: var(--text); font-size: 0.77rem; white-space: nowrap; }
-
-.quick-actions { display: grid; gap: 1rem; grid-template-columns: repeat(2, 1fr); margin-top: 1.1rem; }
-.quick-card { align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 0.95rem; color: inherit; display: flex; gap: 0.8rem; padding: 1rem; text-decoration: none; }
-.quick-icon { background: var(--primary-soft); color: var(--primary-text); flex: 0 0 auto; }
-.product-icon { background: var(--primary-soft); color: var(--primary-text); }
-.quick-card > span:nth-child(2) { display: grid; gap: 0.25rem; }
-.quick-card strong { color: var(--text); font-size: 0.8rem; }
-.quick-card small { color: var(--muted); font-size: 0.7rem; }
-.quick-arrow { color: var(--primary-text); font-size: 1.2rem; margin-left: auto; }
-.skeleton { background: var(--surface); border-radius: 0.5rem; }
-.skeleton-value { height: 27px; margin-top: 1rem; width: 55%; }
-.skeleton-chart { height: 205px; }
-.skeleton-list { height: 205px; }
-@media (max-width: 960px) {
-  .dashboard-grid { grid-template-columns: 1fr; }
+.bento-bottom-grid {
+  display: grid;
+  gap: 1.15rem;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
 }
-@media (max-width: 620px) {
-  .metric-grid { grid-template-columns: 1fr; margin-top: 1.2rem; }
-  .metric-card { min-height: 124px; }
-  .quick-actions { grid-template-columns: 1fr; }
-  .ui-card { padding: 1.05rem; }
+
+.bento-card {
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1.35rem;
+}
+
+.bento-card-header {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.bento-kicker {
+  color: var(--muted);
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  margin-bottom: 0.2rem;
+  text-transform: uppercase;
+}
+
+.bento-card-header h2 {
+  color: var(--text);
+  font-size: 1.02rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* 1. Inverted Contrast Hero Card */
+.bento-hero-card {
+  background: var(--hero-bg);
+  border: 1px solid var(--hero-border);
+  box-shadow: var(--shadow-primary);
+  color: var(--hero-text);
+}
+
+.bento-hero-card .bento-kicker {
+  color: var(--hero-muted);
+}
+
+.bento-hero-card h2 {
+  color: var(--hero-text);
+}
+
+.bento-icon-pill {
+  align-items: center;
+  background: var(--hero-surface);
+  border: 1px solid var(--hero-border);
+  border-radius: 9999px;
+  color: var(--hero-text);
+  display: inline-flex;
+  height: 36px;
+  justify-content: center;
+  width: 36px;
+}
+
+.bento-hero-totals {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.25rem 0 1rem;
+}
+
+.bento-hero-value {
+  color: var(--hero-text);
+  font-size: clamp(1.85rem, 2.8vw, 2.4rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+
+.hero-empty-note {
+  color: var(--hero-muted);
+  font-size: 0.76rem;
+  margin-bottom: 1rem;
+}
+
+.hero-mini-grid {
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: auto;
+}
+
+.hero-mini-card {
+  background: var(--hero-surface);
+  border: 1px solid var(--hero-border);
+  border-radius: 14px;
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0.65rem 0.7rem;
+}
+
+.hero-mini-card span {
+  color: var(--hero-muted);
+  font-size: 0.66rem;
+}
+
+.mini-stat-value {
+  color: var(--hero-text);
+  font-size: 0.92rem;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 2. Spline Card */
+.variation-pill {
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  color: var(--text);
+  font-size: 0.68rem;
+  font-weight: 500;
+  padding: 0.25rem 0.6rem;
+  white-space: nowrap;
+}
+
+.spline-wrap {
+  color: var(--text);
+  height: 100px;
+  margin: 0.25rem 0 0.85rem;
+  width: 100%;
+}
+
+.spline-svg {
+  display: block;
+  height: 100%;
+  overflow: visible;
+  width: 100%;
+}
+
+.spline-dot {
+  fill: var(--surface);
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.spline-legend {
+  border-top: 1px solid var(--border);
+  display: grid;
+  gap: 0.5rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: auto;
+  padding-top: 0.8rem;
+}
+
+.spline-legend-item {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.spline-legend-item span {
+  color: var(--muted);
+  font-size: 0.64rem;
+}
+
+.spline-legend-item strong {
+  color: var(--text);
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 3. Budget Ring Card */
+.budget-ring-layout {
+  align-items: center;
+  display: flex;
+  gap: 1.1rem;
+  margin-top: auto;
+}
+
+.ring-container {
+  flex: 0 0 auto;
+  height: 112px;
+  position: relative;
+  width: 112px;
+}
+
+.ring-svg {
+  height: 100%;
+  transform: rotate(-90deg);
+  width: 100%;
+}
+
+.ring-track {
+  stroke: var(--primary-soft);
+}
+
+.ring-progress {
+  stroke: var(--primary);
+  transition: stroke-dashoffset 680ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ring-center {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  inset: 0;
+  justify-content: center;
+  position: absolute;
+  text-align: center;
+}
+
+.ring-center strong {
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.ring-center span {
+  color: var(--muted);
+  font-size: 0.6rem;
+}
+
+.budget-meta {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.budget-label {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.budget-amount {
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.report-button {
+  margin-top: 0.25rem;
+  width: fit-content;
+}
+
+/* Bottom Left: Categories */
+.category-rows {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.category-row {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.category-row-head {
+  align-items: baseline;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.category-copy {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.category-copy strong {
+  color: var(--text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.category-copy small {
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.category-amount {
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.category-bar-track {
+  background: var(--primary-soft);
+  border-radius: 9999px;
+  height: 6px;
+  overflow: hidden;
+}
+
+.category-bar-fill {
+  background: var(--primary);
+  border-radius: 9999px;
+  display: block;
+  height: 100%;
+  min-width: 4px;
+  transition: width 550ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Bottom Right: Tilted Physical Receipt Cards + Dashed Upload Card */
+.physical-receipts-grid {
+  display: grid;
+  gap: 0.9rem;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+
+.physical-receipt-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-soft);
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-height: 152px;
+  padding: 1rem;
+  position: relative;
+  text-decoration: none;
+  transition:
+    transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms ease;
+}
+
+.physical-receipt-card.tilt-left {
+  transform: rotate(-1.5deg);
+}
+
+.physical-receipt-card.tilt-flat {
+  transform: rotate(0.8deg);
+}
+
+.physical-receipt-card.tilt-right {
+  transform: rotate(-0.9deg);
+}
+
+.physical-receipt-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-receipt);
+  transform: translateY(-4px) rotate(0deg);
+}
+
+.phys-top {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.phys-avatar {
+  align-items: center;
+  background: var(--primary);
+  border-radius: 9999px;
+  color: var(--on-primary);
+  display: inline-flex;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 700;
+  height: 28px;
+  justify-content: center;
+  width: 28px;
+}
+
+.phys-date {
+  color: var(--muted);
+  font-size: 0.66rem;
+}
+
+.phys-store {
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.phys-rule {
+  border-top: 1px dashed var(--border-strong);
+  margin-top: auto;
+}
+
+.phys-footer {
+  align-items: baseline;
+  display: flex;
+  justify-content: space-between;
+}
+
+.phys-currency {
+  color: var(--muted);
+  font-size: 0.66rem;
+}
+
+.phys-total {
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.96rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.upload-dashed-card {
+  align-items: center;
+  background: transparent;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 16px;
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  justify-content: center;
+  min-height: 152px;
+  padding: 1rem;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease,
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.upload-dashed-card:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.upload-dashed-icon {
+  align-items: center;
+  background: var(--primary);
+  border-radius: 9999px;
+  color: var(--on-primary);
+  display: inline-flex;
+  height: 36px;
+  justify-content: center;
+  margin-bottom: 0.2rem;
+  width: 36px;
+}
+
+.upload-dashed-card strong {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.upload-dashed-card small {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.text-link {
+  align-items: center;
+  color: var(--text);
+  display: inline-flex;
+  font-size: 0.76rem;
+  font-weight: 600;
+  gap: 0.3rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.text-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.card-muted-note {
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin: 0.6rem 0 0;
+}
+
+.empty-receipts-hint {
+  margin-top: 0.9rem;
+}
+
+.skeleton-hero-value {
+  height: 40px;
+  margin: 0.5rem 0 1rem;
+  width: 65%;
+}
+
+.skeleton-mini {
+  height: 20px;
+  width: 80%;
+}
+
+.skeleton-chart,
+.skeleton-list {
+  height: 150px;
+  width: 100%;
+}
+
+@media (max-width: 1120px) {
+  .bento-top-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bento-hero-card {
+    grid-column: 1 / -1;
+  }
+
+  .bento-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .bento-top-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-mini-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .physical-receipt-card.tilt-left,
+  .physical-receipt-card.tilt-flat,
+  .physical-receipt-card.tilt-right {
+    transform: none;
+  }
 }

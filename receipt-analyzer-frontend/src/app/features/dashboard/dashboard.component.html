@@ -1,89 +1,256 @@
-<section class="page-heading" appReveal>
+<section class="page-heading dashboard-header" appReveal>
   <div>
     <span class="eyebrow">TU RESUMEN</span>
-    <h1>Hola, qué bueno verte</h1>
+    <h1>{{ userFirstName ? 'Hola, ' + userFirstName + '!' : 'Hola!' }}<span class="visually-hidden"> Hola, qué bueno verte</span></h1>
     <p>Un vistazo claro a tus gastos y recibos.</p>
   </div>
-  <a class="ui-button ui-button--primary" routerLink="/receipts/analyze"><app-icon name="sparkles" /> Analizar recibo</a>
+  <a class="ui-button ui-button--primary" routerLink="/receipts/analyze">
+    <app-icon name="plus" /> Analizar recibo
+  </a>
 </section>
 
 @if (errorMessage) {
   <div class="ui-notice ui-notice-error" role="alert"><app-icon name="alert" />{{ errorMessage }}</div>
 }
 
-<section class="metric-grid" aria-label="Resumen de gastos">
-  <article class="metric-card" appReveal>
-    <div class="metric-top"><span class="metric-icon"><app-icon name="chart" /></span><span class="metric-label">Gasto total</span></div>
-    @if (loading) { <div class="skeleton skeleton-value"></div> }
-    @else if (statistics?.expensesByCurrency?.length) {
-      @for (expense of statistics?.expensesByCurrency; track expense.currency) {
-        <div class="metric-value" [appCountUp]="expense.total" [countUpCurrency]="expense.currency"></div>
-      }
-    } @else { <div class="metric-value">—</div><span class="metric-footnote">Sin recibos todavía</span> }
+<!-- Top Bento Row (3 columns) -->
+<section class="bento-top-grid" aria-label="Resumen de gastos">
+  <!-- 1. Inverted Hero Card: Resumen general -->
+  <article class="bento-card bento-hero-card" appReveal>
+    <div class="bento-card-header">
+      <div>
+        <span class="bento-kicker">RESUMEN GENERAL</span>
+        <h2>Gasto total</h2>
+      </div>
+      <span class="bento-icon-pill"><app-icon name="receipt" /></span>
+    </div>
+
+    @if (loading) {
+      <div class="skeleton skeleton-hero-value"></div>
+    } @else if (statistics?.expensesByCurrency?.length) {
+      <div class="bento-hero-totals">
+        @for (expense of statistics?.expensesByCurrency; track expense.currency) {
+          <div class="bento-hero-value" [appCountUp]="expense.total" [countUpCurrency]="expense.currency"></div>
+        }
+      </div>
+    } @else {
+      <div class="bento-hero-value">—</div>
+      <span class="hero-empty-note">Sin recibos todavía</span>
+    }
+
+    <div class="hero-mini-grid">
+      <div class="hero-mini-card">
+        <span>Recibos</span>
+        @if (loading) {
+          <div class="skeleton skeleton-mini"></div>
+        } @else {
+          <strong class="mini-stat-value" [appCountUp]="receiptCount"></strong>
+        }
+      </div>
+      <div class="hero-mini-card">
+        <span>Productos</span>
+        @if (loading) {
+          <div class="skeleton skeleton-mini"></div>
+        } @else {
+          <strong class="mini-stat-value" [appCountUp]="productCount"></strong>
+        }
+      </div>
+      <div class="hero-mini-card">
+        <span>Promedio</span>
+        @if (loading) {
+          <div class="skeleton skeleton-mini"></div>
+        } @else if (primaryAverage) {
+          <strong class="mini-stat-value" [appCountUp]="primaryAverage.average" [countUpCurrency]="primaryAverage.currency"></strong>
+        } @else {
+          <strong class="mini-stat-value">—</strong>
+        }
+      </div>
+    </div>
   </article>
-  <article class="metric-card" appReveal>
-    <div class="metric-top"><span class="metric-icon"><app-icon name="receipt" /></span><span class="metric-label">Recibos analizados</span></div>
-    @if (loading) { <div class="skeleton skeleton-value"></div> }
-    @else { <div class="metric-value" [appCountUp]="receiptCount"></div><span class="metric-footnote">En tu historial</span> }
-  </article>
-  <article class="metric-card" appReveal>
-    <div class="metric-top"><span class="metric-icon"><app-icon name="chart" /></span><span class="metric-label">Promedio por recibo</span></div>
-    @if (loading) { <div class="skeleton skeleton-value"></div> }
-    @else if (averagesByCurrency.length) {
-      @for (average of averagesByCurrency; track average.currency) {
-        <div class="metric-value" [appCountUp]="average.average" [countUpCurrency]="average.currency"></div>
+
+  <!-- 2. Weekly / Monthly Spline Card -->
+  <article class="ui-card bento-card bento-spline-card" appReveal>
+    <div class="bento-card-header">
+      <div>
+        <span class="bento-kicker">Gastos por mes</span>
+        <h2>Gasto semanal</h2>
+      </div>
+      <span class="variation-pill mono">{{ variationLabel }}</span>
+    </div>
+
+    @if (loading) {
+      <div class="skeleton skeleton-chart"></div>
+    } @else {
+      <div class="spline-wrap">
+        <svg class="spline-svg" viewBox="0 0 260 96" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="receiptlySplineFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="currentColor" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="currentColor" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          <path class="spline-area" [attr.d]="splineAreaPath" fill="url(#receiptlySplineFill)" />
+          <path class="spline-stroke" [attr.d]="splineLinePath" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+          @for (point of splinePoints; track point.label) {
+            <circle class="spline-dot" [attr.cx]="point.x" [attr.cy]="point.y" r="3" />
+          }
+        </svg>
+      </div>
+
+      @if (statistics?.expensesByMonth?.length) {
+        <div class="spline-legend">
+          @for (row of statistics?.expensesByMonth?.slice(-3); track row.month + row.currency) {
+            <div class="spline-legend-item">
+              <span class="mono">{{ row.month }}</span>
+              <strong>{{ row.total | currency: row.currency : 'symbol' : '1.2-2' }}</strong>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="card-muted-note">Tendencia disponible al registrar tus primeros recibos.</p>
       }
-    } @else { <div class="metric-value">—</div><span class="metric-footnote">Aparecerá con tu primer recibo</span> }
+    }
+  </article>
+
+  <!-- 3. Monthly Budget Ring Card -->
+  <article class="ui-card bento-card bento-budget-card" appReveal>
+    <div class="bento-card-header">
+      <div>
+        <span class="bento-kicker">CONTROL MENSUAL</span>
+        <h2>Presupuesto mensual</h2>
+      </div>
+      <a class="text-link" routerLink="/statistics">Detalle <app-icon name="arrow-right" /></a>
+    </div>
+
+    @if (loading) {
+      <div class="skeleton skeleton-chart"></div>
+    } @else {
+      <div class="budget-ring-layout">
+        <div class="ring-container" aria-label="Uso de presupuesto mensual">
+          <svg class="ring-svg" viewBox="0 0 110 110">
+            <circle class="ring-track" cx="55" cy="55" r="44" fill="none" stroke-width="9" />
+            <circle
+              class="ring-progress"
+              cx="55"
+              cy="55"
+              r="44"
+              fill="none"
+              stroke-width="9"
+              stroke-linecap="round"
+              [attr.stroke-dasharray]="ringCircumference"
+              [attr.stroke-dashoffset]="ringDashOffset"
+            />
+          </svg>
+          <div class="ring-center">
+            <strong class="mono">{{ budgetPercent }}%</strong>
+            <span>registrado</span>
+          </div>
+        </div>
+
+        <div class="budget-meta">
+          <span class="budget-label">Acumulado actual</span>
+          @if (primaryExpense) {
+            <strong class="budget-amount">{{ primaryExpense.total | currency: primaryExpense.currency : 'symbol' : '1.2-2' }}</strong>
+          } @else {
+            <strong class="budget-amount">S/ 0.00</strong>
+          }
+          <button type="button" class="ui-button ui-button--secondary ui-button--sm report-button" (click)="downloadReport()">
+            <app-icon name="download" /> Descargar reporte
+          </button>
+        </div>
+      </div>
+    }
   </article>
 </section>
 
-<section class="dashboard-grid">
-  <article class="ui-card spending-panel" appReveal>
+<!-- Bottom Bento Row (40% / 60%) -->
+<section class="bento-bottom-grid">
+  <!-- Left (40%): Categorías principales -->
+  <article class="ui-card bento-card categories-card" appReveal>
     <div class="panel-heading">
-      <div><h2>Gastos por mes</h2><p>Totales registrados por moneda</p></div>
-      <a class="text-link" routerLink="/statistics">Ver estadísticas <app-icon name="arrow-right" /></a>
+      <div>
+        <h2>Categorías principales</h2>
+        <p>Distribución por volumen y comercios</p>
+      </div>
+      <a class="text-link" routerLink="/products">Productos <app-icon name="arrow-right" /></a>
     </div>
+
     @if (loading) {
-      <div class="skeleton skeleton-chart"></div>
-    } @else if (statistics?.expensesByMonth?.length) {
-      <div class="monthly-list">
-        @for (row of statistics?.expensesByMonth; track row.month + row.currency) {
-          <div class="month-row">
-            <div class="month-meta"><span>{{ row.month }}</span><strong>{{ row.total | currency: row.currency : 'symbol' : '1.2-2' }}</strong></div>
-            <div class="bar-track"><span class="bar-fill" [style.width.%]="monthWidth(row.total, row.currency)"></span></div>
-            <span class="month-count">{{ row.receiptCount }} recibos · {{ row.currency }}</span>
+      <div class="skeleton skeleton-list"></div>
+    } @else if (topCategories.length) {
+      <div class="category-rows">
+        @for (item of topCategories; track item.name) {
+          <div class="category-row">
+            <div class="category-row-head">
+              <div class="category-copy">
+                <strong>{{ item.name }}</strong>
+                <small>{{ item.detail }}</small>
+              </div>
+              <span class="category-amount mono">{{ item.valueLabel }}</span>
+            </div>
+            <div class="category-bar-track">
+              <span class="category-bar-fill" [style.width.%]="item.percent"></span>
+            </div>
           </div>
         }
       </div>
     } @else {
-      <div class="empty-state"><span class="empty-icon"><app-icon name="chart" /></span><strong>Aún no hay gastos para mostrar</strong><span>Analiza un recibo y tus estadísticas aparecerán aquí.</span></div>
+      <div class="empty-state">
+        <span class="empty-icon"><app-icon name="box" /></span>
+        <strong>Sin categorías todavía</strong>
+        <span>Sube una boleta para clasificar tus compras automáticamente.</span>
+      </div>
     }
   </article>
 
-  <article class="ui-card recent-panel" appReveal>
+  <!-- Right (60%): Recibos recientes as tilted physical receipt cards + dashed upload card -->
+  <article class="ui-card bento-card recent-receipts-card" appReveal>
     <div class="panel-heading">
-      <div><h2>Recibos recientes</h2><p>Tus últimas compras registradas</p></div>
+      <div>
+        <h2>Recibos recientes</h2>
+        <p>Tus últimas boletas registradas</p>
+      </div>
       <a class="text-link" routerLink="/receipts">Ver historial <app-icon name="arrow-right" /></a>
     </div>
+
     @if (loading) {
       <div class="skeleton skeleton-list"></div>
-    } @else if (recentReceipts.length) {
-      <div class="receipt-list">
-        @for (receipt of recentReceipts; track receipt.id) {
-          <a class="receipt-row" [routerLink]="['/receipts', receipt.id]" appReveal>
-            <span class="store-avatar">{{ receipt.storeName.charAt(0).toUpperCase() }}</span>
-            <span class="receipt-main"><strong>{{ receipt.storeName }}</strong><small>{{ receipt.purchaseDate | date: 'mediumDate' }}</small></span>
-            <strong class="receipt-total">{{ receipt.total | currency: receipt.currency : 'symbol' : '1.2-2' }}</strong>
+    } @else {
+      <div class="physical-receipts-grid">
+        @for (receipt of recentReceipts.slice(0, 3); track receipt.id; let i = $index) {
+          <a
+            class="physical-receipt-card"
+            [class.tilt-left]="i === 0"
+            [class.tilt-flat]="i === 1"
+            [class.tilt-right]="i === 2"
+            [routerLink]="['/receipts', receipt.id]"
+            appReveal
+          >
+            <div class="phys-top">
+              <span class="phys-avatar">{{ receipt.storeName.charAt(0).toUpperCase() }}</span>
+              <span class="mono phys-date">{{ receipt.purchaseDate | date: 'dd MMM' }}</span>
+            </div>
+            <strong class="phys-store">{{ receipt.storeName }}</strong>
+            <div class="phys-rule"></div>
+            <div class="phys-footer">
+              <span class="mono phys-currency">{{ receipt.currency }}</span>
+              <strong class="phys-total">{{ receipt.total | currency: receipt.currency : 'symbol' : '1.2-2' }}</strong>
+            </div>
           </a>
         }
+
+        <a class="upload-dashed-card" routerLink="/receipts/analyze">
+          <span class="upload-dashed-icon"><app-icon name="plus" /></span>
+          <strong>+ Subir boleta</strong>
+          <small>Escanea o arrastra una imagen</small>
+        </a>
       </div>
-    } @else {
-      <div class="empty-state"><span class="empty-icon"><app-icon name="receipt" /></span><strong>Tu historial está vacío</strong><span>Empieza subiendo una foto de un recibo.</span><a class="text-link" routerLink="/receipts/analyze">Analizar mi primer recibo <app-icon name="arrow-right" /></a></div>
+
+      @if (!recentReceipts.length) {
+        <p class="card-muted-note empty-receipts-hint">
+          Tu historial está vacío — empieza subiendo tu primera boleta con el botón punteado.
+        </p>
+      }
     }
   </article>
-</section>
-
-<section class="quick-actions">
-  <a class="quick-card" routerLink="/receipts/analyze" appReveal><span class="quick-icon"><app-icon name="sparkles" /></span><span><strong>Analiza un recibo</strong><small>Gemini lo convierte en datos organizados</small></span><app-icon class="quick-arrow" name="arrow-right" /></a>
-  <a class="quick-card" routerLink="/products" appReveal><span class="quick-icon product-icon"><app-icon name="box" /></span><span><strong>Explora tus productos</strong><small>Consulta los productos por recibo</small></span><app-icon class="quick-arrow" name="arrow-right" /></a>
 </section>
