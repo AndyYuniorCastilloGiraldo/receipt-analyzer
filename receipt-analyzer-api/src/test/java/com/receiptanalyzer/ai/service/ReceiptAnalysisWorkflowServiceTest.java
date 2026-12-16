@@ -69,7 +69,7 @@ class ReceiptAnalysisWorkflowServiceTest {
                         new BigDecimal("12.50"))));
         var savedResponse = new ReceiptWithProductsResponse("saved", 13L, null, List.of());
 
-        when(analysisService.analyzeStructured(image)).thenReturn(analyzed);
+        when(analysisService.analyzeStructured(image, "owner@example.com")).thenReturn(analyzed);
         when(analysisMapper.toCreateRequest(analyzed)).thenReturn(createRequest);
         when(receiptService.createWithProducts("owner@example.com", createRequest)).thenReturn(savedResponse);
 
@@ -82,7 +82,7 @@ class ReceiptAnalysisWorkflowServiceTest {
     @Test
     void invalidGeminiResponseDoesNotSaveReceipt() {
         var image = new MockMultipartFile("image", "receipt.png", "image/png", new byte[] {1});
-        when(analysisService.analyzeStructured(image))
+        when(analysisService.analyzeStructured(image, "owner@example.com"))
                 .thenThrow(new BusinessException("Invalid Gemini response."));
 
         assertThrows(

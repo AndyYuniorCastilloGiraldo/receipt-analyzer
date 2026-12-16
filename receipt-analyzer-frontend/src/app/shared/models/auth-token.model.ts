@@ -20,3 +20,15 @@ export interface RegisterResponse {
   role: string;
   createdAt: string;
 }
+
+export interface EmailActionRequest {
+  token: string;
+}
+
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+export interface ResetPasswordRequest extends EmailActionRequest {
+  password: string;
+}

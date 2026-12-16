@@ -35,6 +35,7 @@ class AuthServiceImplTest {
     private JwtService jwtService;
     private BCryptPasswordEncoder passwordEncoder;
     private AuthServiceImpl authService;
+    private AccountEmailService accountEmailService;
 
     @BeforeEach
     @SuppressWarnings("unchecked")
@@ -43,17 +44,19 @@ class AuthServiceImplTest {
         authenticationManager = mock(AuthenticationManager.class);
         jwtServiceProvider = mock(ObjectProvider.class);
         jwtService = mock(JwtService.class);
+        accountEmailService = mock(AccountEmailService.class);
         passwordEncoder = new BCryptPasswordEncoder();
         authService = new AuthServiceImpl(
                 userRepository,
                 passwordEncoder,
                 authenticationManager,
-                jwtServiceProvider);
+                jwtServiceProvider,
+                accountEmailService);
     }
 
     @Test
-    void registerNormalizesEmailHashesPasswordAndAssignsClientRole() {
-        when(userRepository.existsByEmailIgnoreCase("client@example.com")).thenReturn(false);
+    void registerNormalizesGmailEmailHashesPasswordAndAssignsClientRole() {
+        when(userRepository.existsByEmailIgnoreCase("client@gmail.com")).thenReturn(false);
         when(userRepository.saveAndFlush(any(User.class))).thenAnswer(invocation -> {
             User saved = invocation.getArgument(0);
             saved.setId(42L);
@@ -62,12 +65,12 @@ class AuthServiceImplTest {
 
         var response = authService.register(new RegisterRequest(
                 "  Receipt Client ",
-                " Client@Example.com ",
+                " Client@Gmail.com ",
                 "StrongPass123!"));
 
         assertEquals(42L, response.id());
         assertEquals("Receipt Client", response.fullName());
-        assertEquals("client@example.com", response.email());
+        assertEquals("client@gmail.com", response.email());
         assertEquals(UserRole.CLIENTE, response.role());
 
         var userCaptor = org.mockito.ArgumentCaptor.forClass(User.class);
@@ -78,14 +81,40 @@ class AuthServiceImplTest {
     }
 
     @Test
-    void registerRejectsAnEmailThatAlreadyExists() {
-        when(userRepository.existsByEmailIgnoreCase("client@example.com")).thenReturn(true);
+    void registerRejectsNonGmailAndLookalikeDomainsBeforePersistence() {
+        for (String email : List.of(
+                "user@hotmail.com",
+                "user@yahoo.com",
+                "user@gmail.com.otro.com")) {
+            BusinessException exception = assertThrows(
+                    BusinessException.class,
+                    () -> authService.register(new RegisterRequest(
+                            "Receipt Client",
+                            email,
+                            "StrongPass123!")));
 
-        assertThrows(BusinessException.class, () -> authService.register(new RegisterRequest(
+            assertEquals(400, exception.getStatus().value());
+            assertEquals(
+                    "Solo se permiten cuentas de correo Gmail (@gmail.com)",
+                    exception.getMessage());
+        }
+
+        verify(userRepository, never()).existsByEmailIgnoreCase(any());
+        verify(userRepository, never()).saveAndFlush(any(User.class));
+    }
+
+    @Test
+    void registerRejectsAnEmailThatAlreadyExistsWithoutConfirmingItIsRegistered() {
+        when(userRepository.existsByEmailIgnoreCase("client@gmail.com")).thenReturn(true);
+
+        BusinessException exception = assertThrows(BusinessException.class, () -> authService.register(new RegisterRequest(
                 "Receipt Client",
-                "client@example.com",
+                "client@gmail.com",
                 "StrongPass123!")));
 
+        assertEquals(
+                "No se pudo completar el registro. Revisa los datos o intenta iniciar sesión.",
+                exception.getMessage());
         verify(userRepository, never()).saveAndFlush(any(User.class));
     }
 

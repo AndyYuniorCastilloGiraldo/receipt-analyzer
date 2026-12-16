@@ -53,7 +53,7 @@ public class ReceiptAnalysisController {
     public ApiResponse<ReceiptAnalysisResult> analyze(
             Authentication authentication,
             @Valid @RequestBody ReceiptAnalysisRequest request) {
-        ReceiptAnalysisResult result = receiptAnalysisService.analyze(request);
+        ReceiptAnalysisResult result = receiptAnalysisService.analyze(request, authentication.getName());
         return ApiResponse.success(HttpStatus.OK, "Receipt image analyzed", result);
     }
 

@@ -24,15 +24,18 @@ class GeminiReceiptAnalysisServiceTest {
 
     private ChatClient chatClient;
     private GeminiReceiptAnalysisService analysisService;
+    private AiUsageService aiUsageService;
 
     @BeforeEach
     void setUp() {
         chatClient = mock(ChatClient.class);
+        aiUsageService = mock(AiUsageService.class);
         analysisService = new GeminiReceiptAnalysisService(
                 chatClient,
                 new ReceiptAnalysisPrompt(),
                 mock(ReceiptAnalysisMapper.class),
-                new ReceiptImageValidator());
+                new ReceiptImageValidator(),
+                aiUsageService);
     }
 
     @Test
@@ -40,9 +43,12 @@ class GeminiReceiptAnalysisServiceTest {
         byte[] pngBytes = createPng();
         ReceiptAnalysisRequest request = new ReceiptAnalysisRequest(pngBytes, "image/jpeg");
 
-        assertThrows(BusinessException.class, () -> analysisService.analyze(request));
+        assertThrows(
+                BusinessException.class,
+                () -> analysisService.analyze(request, "owner@example.com"));
 
         verifyNoInteractions(chatClient);
+        verifyNoInteractions(aiUsageService);
     }
 
     @Test
@@ -53,9 +59,12 @@ class GeminiReceiptAnalysisServiceTest {
                 "image/png",
                 new byte[] {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A});
 
-        assertThrows(BusinessException.class, () -> analysisService.analyzeStructured(damagedImage));
+        assertThrows(
+                BusinessException.class,
+                () -> analysisService.analyzeStructured(damagedImage, "owner@example.com"));
 
         verifyNoInteractions(chatClient);
+        verifyNoInteractions(aiUsageService);
     }
 
     private byte[] createPng() throws IOException {

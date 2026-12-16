@@ -36,36 +36,35 @@ public class GeminiReceiptAnalysisService implements ReceiptAnalysisService {
     private final ReceiptAnalysisPrompt prompt;
     private final ReceiptAnalysisMapper mapper;
     private final ReceiptImageValidator imageValidator;
+    private final AiUsageService aiUsageService;
 
     public GeminiReceiptAnalysisService(
             ChatClient chatClient,
             ReceiptAnalysisPrompt prompt,
             ReceiptAnalysisMapper mapper,
-            ReceiptImageValidator imageValidator) {
+            ReceiptImageValidator imageValidator,
+            AiUsageService aiUsageService) {
         this.chatClient = chatClient;
         this.prompt = prompt;
         this.mapper = mapper;
         this.imageValidator = imageValidator;
+        this.aiUsageService = aiUsageService;
     }
 
     @Override
-    public ReceiptAnalysisResult analyze(ReceiptAnalysisRequest request) {
+    public ReceiptAnalysisResult analyze(ReceiptAnalysisRequest request, String authenticatedEmail) {
         ValidatedReceiptImage image = imageValidator.validate(request.image(), request.contentType());
+        aiUsageService.consumeDailyRequest(authenticatedEmail);
         return mapper.toResult(requestGemini(image, prompt.instructions(), "initial"));
     }
 
     @Override
-    public AnalyzedReceiptDto analyzeStructured(ReceiptAnalysisRequest request) {
-        ValidatedReceiptImage image = imageValidator.validate(request.image(), request.contentType());
-        return analyzeStructured(image);
-    }
-
-    @Override
-    public AnalyzedReceiptDto analyzeStructured(MultipartFile image) {
+    public AnalyzedReceiptDto analyzeStructured(MultipartFile image, String authenticatedEmail) {
         long startedAt = System.nanoTime();
         boolean successful = false;
         try {
             ValidatedReceiptImage validatedImage = imageValidator.validate(image);
+            aiUsageService.consumeDailyRequest(authenticatedEmail);
             successful = true;
             return analyzeStructured(validatedImage);
         } finally {

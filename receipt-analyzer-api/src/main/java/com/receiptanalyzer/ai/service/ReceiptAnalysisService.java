@@ -7,9 +7,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 public interface ReceiptAnalysisService {
 
-    ReceiptAnalysisResult analyze(ReceiptAnalysisRequest request);
+    ReceiptAnalysisResult analyze(ReceiptAnalysisRequest request, String authenticatedEmail);
 
-    AnalyzedReceiptDto analyzeStructured(ReceiptAnalysisRequest request);
-
-    AnalyzedReceiptDto analyzeStructured(MultipartFile image);
+    AnalyzedReceiptDto analyzeStructured(MultipartFile image, String authenticatedEmail);
 }

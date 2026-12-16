@@ -53,17 +53,22 @@
       </div>
 
       <div class="card-heading">
-        <p class="eyebrow">{{ mode === 'login' ? 'Qué bueno verte' : 'Un buen comienzo' }}</p>
-        <h2>{{ mode === 'login' ? 'Inicia sesión' : 'Crea tu cuenta' }}</h2>
+        <p class="eyebrow">
+          {{ forgotPasswordMode ? 'Recupera el acceso' : mode === 'login' ? 'Qué bueno verte' : 'Un buen comienzo' }}
+        </p>
+        <h2>{{ forgotPasswordMode ? 'Restablece tu contraseña' : mode === 'login' ? 'Inicia sesión' : 'Crea tu cuenta' }}</h2>
         <p>
           {{
-            mode === 'login'
+            forgotPasswordMode
+              ? 'Te enviaremos instrucciones si el correo está asociado a una cuenta.'
+              : mode === 'login'
               ? 'Entra para revisar tus compras y gastos.'
-              : 'Regístrate y empieza a guardar tus boletas.'
+              : 'Regístrate con tu cuenta Gmail y empieza a guardar tus boletas.'
           }}
         </p>
       </div>
 
+      @if (!forgotPasswordMode) {
       <div class="mode-switch" role="tablist" aria-label="Tipo de acceso">
         <button
           type="button"
@@ -84,6 +89,11 @@
           Crear cuenta
         </button>
       </div>
+      } @else {
+        <button type="button" class="ui-button ui-button--link" (click)="returnToLogin()">
+          Volver a iniciar sesión
+        </button>
+      }
 
       @if (errorMessage) {
         <div class="ui-notice ui-notice-error" role="alert"><app-icon name="alert" />{{ errorMessage }}</div>
@@ -92,7 +102,33 @@
         <div class="ui-notice ui-notice-success" role="status"><app-icon name="check" />{{ successMessage }}</div>
       }
 
-      @if (mode === 'login') {
+      @if (forgotPasswordMode) {
+        <form [formGroup]="recoveryForm" (ngSubmit)="submitPasswordRecovery()" novalidate>
+          <div class="auth-field">
+            <label for="recovery-email">Correo electrónico</label>
+            <input
+              id="recovery-email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              placeholder="tu@correo.com"
+              [attr.aria-invalid]="fieldError(recoveryForm, 'email') ? 'true' : null"
+              aria-describedby="recovery-email-error"
+            />
+            @if (fieldError(recoveryForm, 'email'); as message) {
+              <span class="field-error" id="recovery-email-error">{{ message }}</span>
+            }
+          </div>
+          <button class="submit-button ui-button ui-button--primary ui-button--lg" type="submit" [disabled]="loading" [attr.aria-busy]="loading">
+            @if (loading) {
+              <span class="spinner" aria-hidden="true"></span>
+              Enviando…
+            } @else {
+              Enviar instrucciones <app-icon class="button-arrow" name="arrow-right" />
+            }
+          </button>
+        </form>
+      } @else if (mode === 'login') {
         <form [formGroup]="loginForm" (ngSubmit)="submitLogin()" novalidate>
           <div class="auth-field">
             <label for="login-email">Correo electrónico</label>
@@ -139,6 +175,9 @@
               Iniciar sesión <app-icon class="button-arrow" name="arrow-right" />
             }
           </button>
+          <button type="button" class="ui-button ui-button--link recovery-link" (click)="showPasswordRecovery()">
+            Olvidé mi contraseña
+          </button>
         </form>
       } @else {
         <form [formGroup]="registerForm" (ngSubmit)="submitRegistration()" novalidate>
@@ -167,10 +206,12 @@
               formControlName="email"
               autocomplete="email"
               maxlength="254"
-              placeholder="tu@correo.com"
+              placeholder="tu@gmail.com"
+              (blur)="normalizeRegistrationEmail()"
               [attr.aria-invalid]="fieldError(registerForm, 'email') ? 'true' : null"
-              aria-describedby="register-email-error"
+              aria-describedby="register-email-help register-email-error"
             />
+            <span class="field-hint" id="register-email-help">Regístrate con tu cuenta Gmail.</span>
             @if (fieldError(registerForm, 'email'); as message) {
               <span class="field-error" id="register-email-error">{{ message }}</span>
             }

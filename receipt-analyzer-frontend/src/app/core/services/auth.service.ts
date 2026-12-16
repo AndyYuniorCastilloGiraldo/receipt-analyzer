@@ -5,9 +5,12 @@ import { ApiResponse } from '../../shared/models/api-response.model';
 import { ProfileApiService } from './profile-api.service';
 import {
   AuthToken,
+  EmailActionRequest,
+  ForgotPasswordRequest,
   LoginRequest,
   RegisterRequest,
-  RegisterResponse
+  RegisterResponse,
+  ResetPasswordRequest
 } from '../../shared/models/auth-token.model';
 
 const ACCESS_TOKEN_KEY = 'receipt-analyzer.access-token';
@@ -26,6 +29,18 @@ export class AuthService {
 
   register(request: RegisterRequest): Observable<ApiResponse<RegisterResponse>> {
     return this.api.post<ApiResponse<RegisterResponse>>('auth/register', request);
+  }
+
+  verifyEmail(request: EmailActionRequest): Observable<ApiResponse<null>> {
+    return this.api.post<ApiResponse<null>>('auth/verify-email', request);
+  }
+
+  requestPasswordRecovery(request: ForgotPasswordRequest): Observable<ApiResponse<null>> {
+    return this.api.post<ApiResponse<null>>('auth/forgot-password', request);
+  }
+
+  resetPassword(request: ResetPasswordRequest): Observable<ApiResponse<null>> {
+    return this.api.post<ApiResponse<null>>('auth/reset-password', request);
   }
 
   getAccessToken(): string | null {

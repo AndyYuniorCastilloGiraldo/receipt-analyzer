@@ -1,6 +1,7 @@
 package com.receiptanalyzer.auth.service;
 
 import java.nio.charset.StandardCharsets;
+import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -25,33 +26,53 @@ import com.receiptanalyzer.user.repository.UserRepository;
 @Service
 public class AuthServiceImpl implements AuthService {
 
+    private static final String GMAIL_SUFFIX = "@gmail.com";
+    private static final String GMAIL_REGISTRATION_MESSAGE =
+            "Solo se permiten cuentas de correo Gmail (@gmail.com)";
+    private static final Pattern VALID_GMAIL_ADDRESS = Pattern.compile(
+            "^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@gmail\\.com$",
+            Pattern.CASE_INSENSITIVE);
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final ObjectProvider<JwtService> jwtServiceProvider;
+    private final AccountEmailService accountEmailService;
 
     public AuthServiceImpl(
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
             AuthenticationManager authenticationManager,
-            ObjectProvider<JwtService> jwtServiceProvider) {
+            ObjectProvider<JwtService> jwtServiceProvider,
+            AccountEmailService accountEmailService) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.jwtServiceProvider = jwtServiceProvider;
+        this.accountEmailService = accountEmailService;
     }
 
     @Override
     @Transactional
     public RegisterResponse register(RegisterRequest request) {
+        String email = EmailNormalizer.normalize(request.email());
+        if (!email.endsWith(GMAIL_SUFFIX)) {
+            throw new BusinessException(GMAIL_REGISTRATION_MESSAGE, HttpStatus.BAD_REQUEST);
+        }
+        String localPart = email.substring(0, email.length() - GMAIL_SUFFIX.length());
+        if (!VALID_GMAIL_ADDRESS.matcher(email).matches()
+                || localPart.startsWith(".")
+                || localPart.endsWith(".")
+                || localPart.contains("..")) {
+            throw new BusinessException("Ingresa un correo electrónico válido.", HttpStatus.BAD_REQUEST);
+        }
         if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new BusinessException(
                     "Password must not exceed 72 UTF-8 bytes.",
                     HttpStatus.BAD_REQUEST);
         }
-        String email = EmailNormalizer.normalize(request.email());
         if (userRepository.existsByEmailIgnoreCase(email)) {
-            throw new BusinessException("Email is already registered.");
+            throw duplicateRegistrationResponse();
         }
 
         User user = new User();
@@ -62,6 +83,7 @@ public class AuthServiceImpl implements AuthService {
 
         try {
             User savedUser = userRepository.saveAndFlush(user);
+            accountEmailService.sendVerification(savedUser);
             return new RegisterResponse(
                     savedUser.getId(),
                     savedUser.getFullName(),
@@ -69,7 +91,7 @@ public class AuthServiceImpl implements AuthService {
                     savedUser.getRole(),
                     savedUser.getCreatedAt());
         } catch (DataIntegrityViolationException exception) {
-            throw new BusinessException("Email is already registered.");
+            throw duplicateRegistrationResponse();
         }
     }
 
@@ -89,5 +111,11 @@ public class AuthServiceImpl implements AuthService {
                 authentication.getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority)
                         .toList());
+    }
+
+    private BusinessException duplicateRegistrationResponse() {
+        return new BusinessException(
+                "No se pudo completar el registro. Revisa los datos o intenta iniciar sesión.",
+                HttpStatus.BAD_REQUEST);
     }
 }

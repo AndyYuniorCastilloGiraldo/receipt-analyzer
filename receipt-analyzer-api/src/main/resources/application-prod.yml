@@ -3,13 +3,56 @@ spring:
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
+  mail:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+      mail.debug: false
   jpa:
     hibernate:
       ddl-auto: validate
     show-sql: false
+  flyway:
+    enabled: true
+    user: ${DB_MIGRATION_USERNAME}
+    password: ${DB_MIGRATION_PASSWORD}
+    baseline-on-migrate: ${DB_FLYWAY_BASELINE_ON_MIGRATE:false}
+    baseline-version: 1
+    baseline-description: existing schema before versioned migrations
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+
+server:
+  forward-headers-strategy: framework
+  shutdown: graceful
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
 
 app:
   ai:
     enabled: ${AI_ENABLED:true}
   cors:
     allowed-origins: ${APP_CORS_ALLOWED_ORIGINS}
+  public-url: ${APP_PUBLIC_URL}
+  mail:
+    from: ${MAIL_FROM}
+    enabled: ${EMAIL_FLOWS_ENABLED:true}
+  security:
+    require-https: true
+    jwt:
+      expiration: ${JWT_EXPIRATION:PT1H}
+    rate-limit:
+      auth-per-minute: ${AUTH_RATE_LIMIT_PER_MINUTE:15}
+      ai-per-minute: ${AI_RATE_LIMIT_PER_MINUTE:5}

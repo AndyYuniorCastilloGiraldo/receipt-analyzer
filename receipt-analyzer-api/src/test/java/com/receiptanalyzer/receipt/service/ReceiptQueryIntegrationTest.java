@@ -79,7 +79,7 @@ class ReceiptQueryIntegrationTest {
                 product("Coffee", "1", "8.00", "8.00"));
         saveReceipt(ownerEmail, "Other Store", LocalDate.of(2026, 1, 20), "30.00", "PEN",
                 product("Rice", "3", "10.00", "30.00"));
-        saveReceipt(otherEmail, "Market One", LocalDate.of(2026, 1, 15), "999.00", "USD",
+        Long otherReceiptId = saveReceipt(otherEmail, "Market One", LocalDate.of(2026, 1, 15), "999.00", "USD",
                 product("Coffee", "99", "10.00", "990.00"));
         String token = tokenFor(ownerEmail);
 
@@ -90,6 +90,14 @@ class ReceiptQueryIntegrationTest {
                 .andExpect(jsonPath("$.data.merchantAddress").value("Av. Comercio"))
                 .andExpect(jsonPath("$.data.receiptNumber").value("F001-1"))
                 .andExpect(jsonPath("$.data.taxAmount").value(1.0));
+
+        mockMvc.perform(get("/v1/receipts/{id}", otherReceiptId)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/v1/receipts/{id}/products", otherReceiptId)
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isNotFound());
 
         mockMvc.perform(get("/v1/receipts/{id}/products", detailedReceipt.receiptId())
                         .header("Authorization", "Bearer " + token))
@@ -151,21 +159,21 @@ class ReceiptQueryIntegrationTest {
         return userRepository.saveAndFlush(user).getEmail();
     }
 
-    private void saveReceipt(
+    private Long saveReceipt(
             String email,
             String storeName,
             LocalDate purchaseDate,
             String total,
             String currency,
             CreateReceiptProductRequest product) {
-        receiptService.createWithProducts(
+        return receiptService.createWithProducts(
                 email,
                 new CreateReceiptWithProductsRequest(
                         storeName,
                         purchaseDate,
                         new BigDecimal(total),
                         currency,
-                        List.of(product)));
+                        List.of(product))).receiptId();
     }
 
     private CreateReceiptProductRequest product(String name, String quantity, String unitPrice, String subtotal) {

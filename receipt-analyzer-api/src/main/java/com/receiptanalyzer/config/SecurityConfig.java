@@ -1,6 +1,7 @@
 package com.receiptanalyzer.config;
 
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -20,6 +21,8 @@ import org.springframework.security.config.annotation.authentication.configurati
 import com.receiptanalyzer.auth.security.ApiAccessDeniedHandler;
 import com.receiptanalyzer.auth.security.ApiAuthenticationEntryPoint;
 
+import tools.jackson.databind.ObjectMapper;
+
 @Configuration
 public class SecurityConfig {
 
@@ -28,7 +31,11 @@ public class SecurityConfig {
             HttpSecurity http,
             ObjectProvider<JwtDecoder> jwtDecoderProvider,
             ApiAuthenticationEntryPoint authenticationEntryPoint,
-            ApiAccessDeniedHandler accessDeniedHandler) throws Exception {
+            ApiAccessDeniedHandler accessDeniedHandler,
+            ObjectMapper objectMapper,
+            @Value("${app.security.rate-limit.auth-per-minute:15}") int authLimitPerMinute,
+            @Value("${app.security.rate-limit.ai-per-minute:5}") int aiLimitPerMinute,
+            @Value("${app.security.require-https:false}") boolean requireHttps) throws Exception {
         JwtDecoder jwtDecoder = jwtDecoderProvider.getIfAvailable();
 
         http
@@ -38,6 +45,14 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .addFilterBefore(
+                        new ApiRateLimitFilter(
+                                objectMapper,
+                                authLimitPerMinute,
+                                aiLimitPerMinute,
+                                requireHttps,
+                                System::nanoTime),
+                        org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler))
@@ -45,7 +60,10 @@ public class SecurityConfig {
                     authorize.requestMatchers(HttpMethod.GET, "/health").permitAll();
                     authorize.requestMatchers(HttpMethod.POST,
                             "/v1/auth/register",
-                            "/v1/auth/login").permitAll();
+                            "/v1/auth/login",
+                            "/v1/auth/verify-email",
+                            "/v1/auth/forgot-password",
+                            "/v1/auth/reset-password").permitAll();
                     authorize.requestMatchers(
                             "/v3/api-docs/**",
                             "/swagger-ui/**",

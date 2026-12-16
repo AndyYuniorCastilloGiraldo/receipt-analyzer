@@ -6,6 +6,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import com.receiptanalyzer.ai.entity.AiDailyUsage;
+import com.receiptanalyzer.ai.repository.AiDailyUsageRepository;
+import com.receiptanalyzer.ai.service.AiUsageService;
+import com.receiptanalyzer.shared.exception.BusinessException;
+import com.receiptanalyzer.user.entity.User;
+import com.receiptanalyzer.user.repository.UserRepository;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -24,7 +30,7 @@ import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
+@SpringBootTest(properties = "app.ai.daily-quota-per-user=2")
 @AutoConfigureMockMvc
 class ReceiptAnalyzerApiApplicationTests {
 
@@ -40,8 +46,39 @@ class ReceiptAnalyzerApiApplicationTests {
 	@Autowired
 	private JwtDecoder jwtDecoder;
 
+	@Autowired
+	private UserRepository userRepository;
+
+	@Autowired
+	private AiDailyUsageRepository aiDailyUsageRepository;
+
+	@Autowired
+	private AiUsageService aiUsageService;
+
 	@Test
 	void contextLoads() {
+	}
+
+	@Test
+	void persistsAndEnforcesTheDailyAiQuotaPerUser() {
+		String email = "quota-" + System.nanoTime() + "@example.com";
+		User user = new User();
+		user.setFullName("Quota User");
+		user.setEmail(email);
+		user.setPasswordHash("test-password-hash");
+		userRepository.saveAndFlush(user);
+
+		aiUsageService.consumeDailyRequest(email);
+		aiUsageService.consumeDailyRequest(email);
+
+		assertThrows(
+				BusinessException.class,
+				() -> aiUsageService.consumeDailyRequest(email));
+		AiDailyUsage usage = aiDailyUsageRepository.findByUser_IdAndUsageDate(
+				user.getId(),
+				java.time.LocalDate.now(java.time.ZoneId.of("America/Lima")))
+				.orElseThrow();
+		org.junit.jupiter.api.Assertions.assertEquals(2, usage.getRequestCount());
 	}
 
 	@Test
@@ -50,6 +87,9 @@ class ReceiptAnalyzerApiApplicationTests {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.paths['/v1/auth/register']").exists())
 				.andExpect(jsonPath("$.paths['/v1/auth/login']").exists())
+				.andExpect(jsonPath("$.paths['/v1/auth/verify-email']").exists())
+				.andExpect(jsonPath("$.paths['/v1/auth/forgot-password']").exists())
+				.andExpect(jsonPath("$.paths['/v1/auth/reset-password']").exists())
 				.andExpect(jsonPath("$.paths['/v1/auth/register'].post.security").doesNotExist())
 				.andExpect(jsonPath("$.paths['/v1/auth/login'].post.security").doesNotExist())
 				.andExpect(jsonPath("$.paths['/v1/receipts'].get.security[0].bearerAuth").exists())
@@ -81,6 +121,34 @@ class ReceiptAnalyzerApiApplicationTests {
 
 		mockMvc.perform(put("/v1/auth/login"))
 				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void emailActionEndpointsArePublicAndDoNotConfirmUnknownRecoveryAddresses() throws Exception {
+		mockMvc.perform(post("/v1/auth/forgot-password")
+						.contentType(APPLICATION_JSON)
+						.content("""
+								{"email":"unknown-%s@example.com"}
+								""".formatted(System.nanoTime())))
+				.andExpect(status().isAccepted())
+				.andExpect(jsonPath("$.message")
+						.value("Si el correo está asociado a una cuenta, recibirás instrucciones para recuperar el acceso."));
+
+		mockMvc.perform(post("/v1/auth/verify-email")
+						.contentType(APPLICATION_JSON)
+						.content("""
+								{"token":"not-a-valid-token"}
+								"""))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("El enlace de verificación no es válido o ya venció."));
+
+		mockMvc.perform(post("/v1/auth/reset-password")
+						.contentType(APPLICATION_JSON)
+						.content("""
+								{"token":"not-a-valid-token","password":"StrongPass123!"}
+								"""))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("El enlace no es válido o ya venció. Solicita uno nuevo."));
 	}
 
 	@Test
@@ -141,7 +209,7 @@ class ReceiptAnalyzerApiApplicationTests {
 
 	@Test
 	void publicLoginIssuesJwtThatAuthenticatesProtectedEndpoints() throws Exception {
-		String email = "jwt-" + System.nanoTime() + "@example.com";
+		String email = "jwt-" + System.nanoTime() + "@gmail.com";
 		String password = "StrongPass123!";
 		String registerRequest = """
 				{"fullName":"JWT Client","email":"%s","password":"%s"}
@@ -183,7 +251,7 @@ class ReceiptAnalyzerApiApplicationTests {
 
 	@Test
 	void registerEndpointIsPublicAndReturnsCreatedClientWithoutPassword() throws Exception {
-		String email = "client-" + System.nanoTime() + "@example.com";
+		String email = "client-" + System.nanoTime() + "@gmail.com";
 		String request = """
 				{"fullName":"Receipt Client","email":"%s","password":"StrongPass123!"}
 				""".formatted(email);

@@ -34,7 +34,7 @@ public class ReceiptAnalysisWorkflowService {
         long startedAt = System.nanoTime();
         boolean successful = false;
         try {
-            var analyzedReceipt = analysisService.analyzeStructured(image);
+            var analyzedReceipt = analysisService.analyzeStructured(image, authenticatedEmail);
 
             long mappingStartedAt = System.nanoTime();
             var createRequest = analysisMapper.toCreateRequest(analyzedReceipt);

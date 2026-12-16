@@ -26,6 +26,7 @@ public class ReceiptAnalyzerUserDetailsService implements UserDetailsService {
                         .withUsername(user.getEmail())
                         .password(user.getPasswordHash())
                         .authorities("ROLE_" + user.getRole().name())
+                        .disabled(!user.isEmailVerified())
                         .build())
                 .orElseThrow(() -> new UsernameNotFoundException("User credentials are invalid."));
     }

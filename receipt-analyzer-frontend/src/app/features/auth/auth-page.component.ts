@@ -38,6 +38,11 @@ function passwordMatchValidator(passwordKey: string, confirmationKey: string): V
 const nonBlankValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null =>
   typeof control.value === 'string' && control.value.trim().length > 0 ? null : { required: true };
 
+const gmailAddressValidator: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const email = typeof control.value === 'string' ? control.value.trim().toLowerCase() : '';
+  return !email || email.endsWith('@gmail.com') ? null : { gmailDomain: true };
+};
+
 @Component({
   selector: 'app-auth-page',
   standalone: true,
@@ -52,6 +57,7 @@ export class AuthPageComponent {
   private readonly changeDetector = inject(ChangeDetectorRef);
 
   protected mode: AuthMode = 'login';
+  protected forgotPasswordMode = false;
   protected loading = false;
   protected showPassword = false;
   protected errorMessage = '';
@@ -62,10 +68,17 @@ export class AuthPageComponent {
     password: ['', nonBlankValidator]
   });
 
+  protected readonly recoveryForm = this.formBuilder.nonNullable.group({
+    email: ['', [nonBlankValidator, Validators.email, Validators.maxLength(254)]]
+  });
+
   protected readonly registerForm = this.formBuilder.nonNullable.group(
     {
       fullName: ['', [nonBlankValidator, Validators.maxLength(120)]],
-      email: ['', [nonBlankValidator, Validators.email, Validators.maxLength(254)]],
+      email: [
+        '',
+        [nonBlankValidator, Validators.email, Validators.maxLength(254), gmailAddressValidator]
+      ],
       password: ['', [nonBlankValidator, Validators.minLength(8), passwordByteLimit]],
       confirmPassword: ['', nonBlankValidator]
     },
@@ -74,9 +87,23 @@ export class AuthPageComponent {
 
   protected selectMode(mode: AuthMode): void {
     this.mode = mode;
+    this.forgotPasswordMode = false;
     this.errorMessage = '';
     this.successMessage = '';
     this.showPassword = false;
+  }
+
+  protected showPasswordRecovery(): void {
+    this.forgotPasswordMode = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+    this.recoveryForm.controls.email.setValue(this.loginForm.controls.email.value);
+  }
+
+  protected returnToLogin(): void {
+    this.forgotPasswordMode = false;
+    this.errorMessage = '';
+    this.successMessage = '';
   }
 
   protected submitLogin(): void {
@@ -111,6 +138,7 @@ export class AuthPageComponent {
   }
 
   protected submitRegistration(): void {
+    this.normalizeRegistrationEmail();
     if (this.registerForm.invalid || this.loading) {
       this.registerForm.markAllAsTouched();
       return;
@@ -121,7 +149,7 @@ export class AuthPageComponent {
     const { fullName, email, password } = this.registerForm.getRawValue();
 
     this.authService
-      .register({ fullName: fullName.trim(), email: email.trim(), password })
+      .register({ fullName: fullName.trim(), email: email.trim().toLowerCase(), password })
       .pipe(
         finalize(() => {
           this.loading = false;
@@ -133,7 +161,46 @@ export class AuthPageComponent {
           this.loginForm.controls.email.setValue(response.data.email);
           this.registerForm.reset();
           this.selectMode('login');
-          this.successMessage = 'Tu cuenta está lista. Inicia sesión para continuar.';
+          this.successMessage = response.message;
+          this.changeDetector.markForCheck();
+        },
+        error: (error: unknown) => {
+          this.handleRequestError(error);
+          this.changeDetector.markForCheck();
+        }
+      });
+  }
+
+  protected normalizeRegistrationEmail(): void {
+    const emailControl = this.registerForm.controls.email;
+    const normalizedEmail = emailControl.value.trim().toLowerCase();
+    if (emailControl.value !== normalizedEmail) {
+      emailControl.setValue(normalizedEmail);
+    }
+  }
+
+  protected submitPasswordRecovery(): void {
+    if (this.recoveryForm.invalid || this.loading) {
+      this.recoveryForm.markAllAsTouched();
+      return;
+    }
+
+    this.loading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+    const email = this.recoveryForm.controls.email.value.trim();
+
+    this.authService
+      .requestPasswordRecovery({ email })
+      .pipe(
+        finalize(() => {
+          this.loading = false;
+          this.changeDetector.markForCheck();
+        })
+      )
+      .subscribe({
+        next: (response) => {
+          this.successMessage = response.message;
           this.changeDetector.markForCheck();
         },
         error: (error: unknown) => {
@@ -157,6 +224,9 @@ export class AuthPageComponent {
     }
     if (control.hasError('email')) {
       return 'Ingresa un correo electrónico válido.';
+    }
+    if (control.hasError('gmailDomain')) {
+      return 'Solo se permiten cuentas de correo Gmail (@gmail.com).';
     }
     if (control.hasError('maxlength')) {
       return `El máximo permitido es ${control.getError('maxlength').requiredLength} caracteres.`;

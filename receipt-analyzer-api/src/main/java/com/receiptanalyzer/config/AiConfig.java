@@ -7,6 +7,7 @@ import com.google.auth.oauth2.GoogleCredentials;
 import com.google.genai.Client;
 import com.google.genai.types.HttpOptions;
 import com.google.genai.types.HttpRetryOptions;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.model.google.genai.autoconfigure.chat.GoogleGenAiConnectionProperties;
@@ -20,10 +21,12 @@ import org.springframework.util.StringUtils;
 @ConditionalOnProperty(name = "app.ai.enabled", havingValue = "true")
 public class AiConfig {
 
-    private static final int GEMINI_HTTP_TIMEOUT_MILLIS = 15_000;
-
     @Bean
-    public Client googleGenAiClient(GoogleGenAiConnectionProperties properties) throws IOException {
+    @ConditionalOnProperty(name = "app.ai.enabled", havingValue = "true")
+    public Client googleGenAiClient(
+            GoogleGenAiConnectionProperties properties,
+            @Value("${app.ai.http-timeout-millis:15000}") int timeoutMillis) throws IOException {
+        Assert.isTrue(timeoutMillis > 0, "Gemini HTTP timeout must be greater than zero.");
         Client.Builder builder = Client.builder();
         boolean hasApiKey = StringUtils.hasText(properties.getApiKey());
         boolean hasProject = StringUtils.hasText(properties.getProjectId());
@@ -44,6 +47,9 @@ public class AiConfig {
                 }
             }
         } else if (hasApiKey) {
+            Assert.isTrue(
+                    !"disabled".equals(properties.getApiKey()),
+                    "Set GEMINI_API_KEY when AI_ENABLED=true.");
             builder.apiKey(properties.getApiKey());
         } else {
             throw new IllegalStateException(
@@ -58,13 +64,14 @@ public class AiConfig {
                 .jitter(0.0)
                 .build();
         builder.httpOptions(HttpOptions.builder()
-                .timeout(GEMINI_HTTP_TIMEOUT_MILLIS)
+                .timeout(timeoutMillis)
                 .retryOptions(retryOptions)
                 .build());
         return builder.build();
     }
 
     @Bean
+    @ConditionalOnProperty(name = "app.ai.enabled", havingValue = "true")
     public ChatClient receiptChatClient(ChatModel chatModel) {
         return ChatClient.create(chatModel);
     }

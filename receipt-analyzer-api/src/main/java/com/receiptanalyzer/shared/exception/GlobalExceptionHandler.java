@@ -93,6 +93,13 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleUnexpected(Exception exception) {
+        if (isGeminiRateLimited(exception)) {
+            LOGGER.warn("Gemini provider rate limited the request; returning HTTP 429");
+            return error(
+                    HttpStatus.TOO_MANY_REQUESTS,
+                    "El servicio de análisis está ocupado. Intenta de nuevo más tarde.",
+                    Map.of());
+        }
         if (isGeminiUnavailable(exception)) {
             LOGGER.warn("Gemini provider unavailable; returning HTTP 503");
             return error(
@@ -102,6 +109,19 @@ public class GlobalExceptionHandler {
         }
         LOGGER.error("Unhandled request error", exception);
         return error(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred", Map.of());
+    }
+
+    private boolean isGeminiRateLimited(Throwable exception) {
+        Set<Throwable> visited = Collections.newSetFromMap(new IdentityHashMap<>());
+        Throwable cause = exception;
+        while (cause != null && visited.add(cause)) {
+            if (cause instanceof ApiException apiException
+                    && apiException.code() == HttpStatus.TOO_MANY_REQUESTS.value()) {
+                return true;
+            }
+            cause = cause.getCause();
+        }
+        return false;
     }
 
     private boolean isGeminiUnavailable(Throwable exception) {

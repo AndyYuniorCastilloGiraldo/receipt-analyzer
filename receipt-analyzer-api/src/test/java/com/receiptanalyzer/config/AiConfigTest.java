@@ -13,7 +13,7 @@ class AiConfigTest {
         GoogleGenAiConnectionProperties properties = new GoogleGenAiConnectionProperties();
         properties.setApiKey("test-only-api-key");
 
-        Client client = new AiConfig().googleGenAiClient(properties);
+        Client client = new AiConfig().googleGenAiClient(properties, 15_000);
 
         assertNotNull(client);
         assertNotNull(client.models);

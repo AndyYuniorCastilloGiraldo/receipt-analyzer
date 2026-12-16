@@ -75,7 +75,7 @@ describe('AuthPageComponent', () => {
     fixture.detectChanges();
 
     setInput(fixture.nativeElement, '#register-name', 'Receipt Client');
-    setInput(fixture.nativeElement, '#register-email', 'client@example.com');
+    setInput(fixture.nativeElement, '#register-email', '  Client@Gmail.com  ');
     setInput(fixture.nativeElement, '#register-password', 'StrongPass123!');
     setInput(fixture.nativeElement, '#register-confirm-password', 'StrongPass123!');
     submitForm(fixture.nativeElement, 'form');
@@ -84,18 +84,18 @@ describe('AuthPageComponent', () => {
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       fullName: 'Receipt Client',
-      email: 'client@example.com',
+      email: 'client@gmail.com',
       password: 'StrongPass123!'
     });
 
     request.flush({
       timestamp: new Date().toISOString(),
       status: 201,
-      message: 'Account registered',
+      message: 'Cuenta creada. Ya puedes iniciar sesión.',
       data: {
         id: 8,
         fullName: 'Receipt Client',
-        email: 'client@example.com',
+        email: 'client@gmail.com',
         role: 'CLIENTE',
         createdAt: new Date().toISOString()
       },
@@ -103,9 +103,59 @@ describe('AuthPageComponent', () => {
     });
 
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('#login-email')?.value).toBe('client@example.com');
-    expect(fixture.nativeElement.textContent).toContain('Tu cuenta está lista.');
+    expect(fixture.nativeElement.querySelector('#login-email')?.value).toBe('client@gmail.com');
+    expect(fixture.nativeElement.textContent).toContain('Cuenta creada. Ya puedes iniciar sesión.');
     expect(TestBed.inject(AuthService).getAccessToken()).toBeNull();
+  });
+
+  it('rejects non-Gmail addresses before sending registration to the API', () => {
+    const fixture = TestBed.createComponent(AuthPageComponent);
+    fixture.detectChanges();
+
+    const modeButtons = fixture.nativeElement.querySelectorAll('.mode-switch button');
+    (modeButtons[1] as HTMLButtonElement).click();
+    fixture.detectChanges();
+
+    setInput(fixture.nativeElement, '#register-name', 'Receipt Client');
+    setInput(fixture.nativeElement, '#register-email', 'client@hotmail.com');
+    setInput(fixture.nativeElement, '#register-password', 'StrongPass123!');
+    setInput(fixture.nativeElement, '#register-confirm-password', 'StrongPass123!');
+    submitForm(fixture.nativeElement, 'form');
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'Solo se permiten cuentas de correo Gmail (@gmail.com).'
+    );
+    httpTestingController.expectNone('/api/v1/auth/register');
+  });
+
+  it('requests password recovery without revealing whether the email exists', () => {
+    const fixture = TestBed.createComponent(AuthPageComponent);
+    fixture.detectChanges();
+
+    setInput(fixture.nativeElement, '#login-email', 'client@example.com');
+    fixture.nativeElement.querySelector('.recovery-link')?.dispatchEvent(
+      new Event('click', { bubbles: true })
+    );
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#recovery-email')?.value).toBe('client@example.com');
+    submitForm(fixture.nativeElement, 'form');
+
+    const request = httpTestingController.expectOne('/api/v1/auth/forgot-password');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ email: 'client@example.com' });
+    request.flush({
+      timestamp: new Date().toISOString(),
+      status: 202,
+      message: 'Si el correo está asociado a una cuenta, recibirás instrucciones para recuperar el acceso.',
+      data: null,
+      errors: {}
+    });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'Si el correo está asociado a una cuenta, recibirás instrucciones'
+    );
   });
 
   it('does not send registration when passwords do not match', () => {
@@ -117,7 +167,7 @@ describe('AuthPageComponent', () => {
     fixture.detectChanges();
 
     setInput(fixture.nativeElement, '#register-name', 'Receipt Client');
-    setInput(fixture.nativeElement, '#register-email', 'client@example.com');
+    setInput(fixture.nativeElement, '#register-email', 'client@gmail.com');
     setInput(fixture.nativeElement, '#register-password', 'StrongPass123!');
     setInput(fixture.nativeElement, '#register-confirm-password', 'OtherPass123!');
     submitForm(fixture.nativeElement, 'form');
@@ -136,7 +186,7 @@ describe('AuthPageComponent', () => {
     fixture.detectChanges();
 
     setInput(fixture.nativeElement, '#register-name', 'Receipt Client');
-    setInput(fixture.nativeElement, '#register-email', 'client@example.com');
+    setInput(fixture.nativeElement, '#register-email', 'client@gmail.com');
     setInput(fixture.nativeElement, '#register-password', 'StrongPass123!');
     setInput(fixture.nativeElement, '#register-confirm-password', 'StrongPass123!');
     submitForm(fixture.nativeElement, 'form');

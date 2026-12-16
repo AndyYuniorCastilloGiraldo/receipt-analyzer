@@ -3,19 +3,22 @@ services:
     image: mysql:9.1.0
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE:-receipt_analyzer}
-      MYSQL_USER: ${DB_USERNAME:?Set DB_USERNAME in the external env file}
-      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the external env file}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in the external env file}
+      DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME in the external env file}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the external env file}
+      DB_MIGRATION_USERNAME: ${DB_MIGRATION_USERNAME:?Set DB_MIGRATION_USERNAME in the external env file}
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?Set DB_MIGRATION_PASSWORD in the external env file}
     ports:
       - "127.0.0.1:3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
+      - ./scripts/mysql/10-create-db-users.sh:/docker-entrypoint-initdb.d/10-create-db-users.sh:ro
     networks:
       - receiptly
     healthcheck:
       test:
         - CMD-SHELL
-        - mysqladmin ping --host=127.0.0.1 --user=root --password="$${MYSQL_ROOT_PASSWORD}" --silent
+        - MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysqladmin ping --host=127.0.0.1 --user=root --silent
       interval: 5s
       timeout: 5s
       retries: 20
@@ -29,15 +32,30 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     environment:
-      SPRING_PROFILES_ACTIVE: local
+      SPRING_PROFILES_ACTIVE: docker
       DB_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-receipt_analyzer}?serverTimezone=America/Lima
       DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME in the external env file}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the external env file}
+      DB_MIGRATION_USERNAME: ${DB_MIGRATION_USERNAME:?Set DB_MIGRATION_USERNAME in the external env file}
+      DB_MIGRATION_PASSWORD: ${DB_MIGRATION_PASSWORD:?Set DB_MIGRATION_PASSWORD in the external env file}
+      DB_FLYWAY_BASELINE_ON_MIGRATE: ${DB_FLYWAY_BASELINE_ON_MIGRATE:-false}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the external env file}
-      GEMINI_API_KEY: ${GEMINI_API_KEY:?Set GEMINI_API_KEY in the external env file}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-PT1H}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
       AI_ENABLED: ${AI_ENABLED:-true}
+      GEMINI_HTTP_TIMEOUT_MILLIS: ${GEMINI_HTTP_TIMEOUT_MILLIS:-15000}
+      AI_DAILY_QUOTA_PER_USER: ${AI_DAILY_QUOTA_PER_USER:-20}
+      AUTH_RATE_LIMIT_PER_MINUTE: ${AUTH_RATE_LIMIT_PER_MINUTE:-15}
+      AI_RATE_LIMIT_PER_MINUTE: ${AI_RATE_LIMIT_PER_MINUTE:-5}
       APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-http://localhost:4200}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:4200}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_HOST: ${MAIL_HOST:-smtp.gmail.com}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      EMAIL_FLOWS_ENABLED: ${EMAIL_FLOWS_ENABLED:-false}
     depends_on:
       mysql:
         condition: service_healthy
